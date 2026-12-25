@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ЛК ВятГУ – мини-приложение (прототип)</title>
+<link rel="icon" type="image/svg+xml" href="assets/img/vyatsu-owl-badge.svg">
+<link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css?v=8">
+<script>
+  (function(){var d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+   document.documentElement.setAttribute('data-theme',d?'dark':'light');})();
+</script>
+</head>
+<body>
+
+<div class="shell" id="shell">
+  <div class="topbar">
+    <button class="tb-btn ghost" id="backBtn" type="button" aria-label="Назад">
+      <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="title"><b><span class="bot-ava"><img src="assets/img/vyatsu-owl-white.svg" alt=""></span>ВятГУ</b><small>мини-приложение, прототип</small></div>
+    <button class="tb-btn ghost" id="refreshBtn" type="button" aria-label="Обновить">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+    </button>
+  </div>
+
+  <main class="app" id="app" aria-live="polite"></main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Разделы" hidden></nav>
+
+  <div class="veil" id="veil"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span></span></div>
+</div>
+
+<script src="https://st.max.ru/js/max-web-app.js"></script>
+<script src="assets/app.js?v=8"></script>
+<script src="assets/qr.js?v=8"></script>
+<script src="assets/features.js?v=8"></script>
+</body>
+</html>

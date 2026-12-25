@@ -1,0 +1,9 @@
+# Настройки с токеном бота и всё, что приложение пишет во время работы
+app/api/config.local.php
+app/api/data/*
+!app/api/data/.htaccess
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
