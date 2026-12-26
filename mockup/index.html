@@ -401,6 +401,25 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   .stage{grid-template-columns:minmax(240px,300px) auto}
   .side.right{display:none}
 }
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .input{min-width:0}
+.ev-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ev-filter .input{height:42px;font-size:15px;min-width:0}
+.ev-filter [type=search]{grid-column:1/-1}
+.ev-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#8892A6}
+.ev-dot.culture{background:#B14FC5}.ev-dot.sport{background:#1E9E6A}.ev-dot.science{background:#2E74DB}
+.ev-dot.career{background:#D9822B}.ev-dot.volunteer{background:#D6455D}.ev-dot.life{background:#1AA3B5}
+.ev-date{flex:none;width:40px;text-align:center;font-size:12px;color:var(--muted)}
+.ev-date b{display:block;font-size:20px;line-height:1.1;color:var(--ink)}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--surface);border-radius:var(--r-lg);padding:10px 8px}
+.month em{font-style:normal;font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.month button{height:44px;border-radius:12px;font-size:15px;color:var(--ink)}
+.month button span{display:flex;justify-content:center;gap:3px;height:6px;margin-top:3px}
+.month .ev-dot{width:5px;height:5px;margin:0}
+.month .out{color:var(--muted);opacity:.55}
+.month .today{font-weight:800;color:var(--blue)}
+.month [aria-pressed="true"]{background:var(--blue-soft)}
+select.input{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -417,7 +436,8 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
       <button type="button" data-role="student" aria-pressed="true">Студент</button>
       <button type="button" data-role="teacher" aria-pressed="false">Преподаватель</button>
       <button type="button" data-role="staff" aria-pressed="false">Кафедра</button>
-      <button type="button" data-role="dean" aria-pressed="false">Деканат</button>
+      <button type="button" data-role="dean" aria-pressed="false">Деканат / ОКР</button>
+      <button type="button" data-role="uvr" aria-pressed="false">УВР</button>
     </div>
 
     <h2>Тема клиента MAX</h2>
@@ -464,7 +484,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
 
       <main class="app" id="app">
 
-<section class="screen chat" data-screen="bot" data-title="Чат с ботом" data-notabs data-role-only="student teacher staff dean" data-onenter="bot">
+<section class="screen chat" data-screen="bot" data-title="Чат с ботом" data-notabs data-role-only="student teacher staff dean uvr" data-onenter="bot">
   <div id="botBody" style="display:contents"></div>
   <div class="foot">
     <div class="chips" id="botCmds"></div>
@@ -517,7 +537,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <div class="bottom">
     <div class="stack">
       <button class="btn" type="button" data-go="today" data-reset data-bridge="SecureStorage.setItem('session')|Токен сессии сохранён на устройстве" data-toast="Готово, кабинет привязан">Да, войти</button>
-      <button class="btn ghost" type="button" data-toast="Войдите по логину ЛК, а номер обновите в деканате">Это не мой кабинет</button>
+      <button class="btn ghost" type="button" data-toast="Войдите по логину ЛК, а номер обновите в деканате / ОКР">Это не мой кабинет</button>
     </div>
   </div>
 </section>
@@ -580,6 +600,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
 
   <div class="row-between"><h2 class="h2">Входящие</h2><button class="link" type="button" data-inbox="all">Все</button></div>
   <div class="group" data-feed="student"></div>
+  <div data-ev-soon></div>
 </section>
 
 <section class="screen" data-screen="schedule" data-title="Расписание" data-tab="schedule" data-role-only="student">
@@ -628,7 +649,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     <div class="group plain">
       <div class="grade"><span class="tx"><b>Производственная практика, научно-исследовательская работа</b><small>Зачёт с оценкой, 01.07.2026</small></span><span class="mark g5"><b>Отлично</b><small class="okc">подтверждена</small></span></div>
     </div>
-    <p class="note">Если оценка указана неверно, нажмите на неё и выберите «Не подтверждаю». Деканат получит комментарий.</p>
+    <p class="note">Если оценка указана неверно, нажмите на неё и выберите «Не подтверждаю». Деканат / ОКР получит комментарий.</p>
   </div>
 
   <div data-segpane="current" hidden>
@@ -640,7 +661,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
       <div class="grade"><span class="tx"><b>Коммуникационный менеджмент</b><small>Берёзина О. П.</small></span><span class="pill ok">Аттестован</span></div>
       <div class="grade"><span class="tx"><b>Маркетинговые исследования</b><small>Лаврова И. М.</small></span><span class="pill warn">Не аттестован</span></div>
     </div>
-    <p class="note">«Не посещал» выставляет преподаватель по журналу посещаемости. Вопросы – в деканат факультета.</p>
+    <p class="note">«Не посещал» выставляет преподаватель по журналу посещаемости. Вопросы – в деканат / ОКР.</p>
   </div>
 
   <div data-segpane="plan" hidden>
@@ -684,7 +705,10 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <div class="group">
     <button class="cell" type="button" data-go="pool"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 15V5a2 2 0 0 1 4 0M16 15V5a2 2 0 0 0-4 0M8 9h8"/></svg></span><span class="tx"><b>Бассейн и бокс</b><small>Свободные места на этой неделе</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="cell" type="button" data-toast="Запись к психологу: выбор даты и времени. Запись видите только вы."><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><span class="tx"><b>Консультация психолога</b><small>Бесплатно и конфиденциально</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-    <button class="cell" type="button" data-toast="7 мероприятий: олимпиады, конкурсы, проекты"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span class="tx"><b>Олимпиады и конкурсы</b><small>7 открытых</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <h2 class="h2">Жизнь вуза</h2>
+  <div class="group">
+    <button class="cell" type="button" data-go="events"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span class="tx"><b>Календарь событий</b><small>Записаться или предложить своё</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
   <h2 class="h2">Ресурсы университета</h2>
   <div class="group">
@@ -949,13 +973,14 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <div class="group attn">
     <button class="cell" type="button" data-go="t-check"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="tx"><b>Проверьте работы: <span data-check-n>6</span></b><small>Задание 3, РСОм-2201-04-00 <i class="src">Moodle</i></small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="cell" type="button" data-go="t-attest"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>Текущая аттестация, РСОм-2201-04-00</b><small>Заполнить до 18 декабря</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-    <button class="cell" type="button" data-sheet="pair" data-lesson-ref="15-0"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></span><span class="tx"><b>Отметьте, что пара проведена</b><small>Корпоративные коммуникации, 14:00. Две группы</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button class="cell" type="button" data-go="journal" data-j-row><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span class="tx"><b>Внесите в журнал нагрузки: <span data-j-n></span></b><small>Проведённые пары <i class="src">Кабинет кафедры</i></small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="cell" type="button" data-toast="Ведомость откроется в кабинете кафедры"><span class="ic red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tx"><b>Экзаменационная ведомость</b><small>РСОб-2301-04-00, экзамен 11 января</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="cell" type="button" data-go="t-polls"><span class="ic blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="tx"><b>Качество условий, в которых вы работаете</b><small>Опрос для сотрудников</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
 
   <div class="row-between"><h2 class="h2">Входящие</h2><button class="link" type="button" data-inbox="all">Все</button></div>
   <div class="group" data-feed="teacher"></div>
+  <div data-ev-soon></div>
 </section>
 
 <section class="screen" data-screen="t-attend" data-title="Отметка посещаемости (QR)" data-tab="t-today" data-role-only="teacher" data-onenter="attendStart">
@@ -977,7 +1002,8 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   </div>
   <div class="group" id="attList"></div>
   <p class="note">Студенты отмечаются сами по QR-коду. Кто не отсканировал – отметьте вручную, как в разделе «Расписание» на сайте ЛК (присутствовал, отсутствовал, не знаю). Отметки старосты видны рядом.</p>
-  <button class="btn" type="button" style="margin-top:18px" data-back data-bridge="HapticFeedback.notificationOccurred('success')|Тактильный отклик" data-toast="Посещаемость сохранена в журнал">Завершить отметку</button>
+  <button class="btn" type="button" style="margin-top:18px" data-back data-bridge="HapticFeedback.notificationOccurred('success')|Тактильный отклик" data-toast="Посещаемость сохранена">Завершить отметку</button>
+  <button class="btn sec" type="button" style="margin-top:10px" data-j-open="15-1">Завершить и внести в журнал</button>
 </section>
 
 <section class="screen" data-screen="t-schedule" data-title="Расписание" data-tab="t-schedule" data-role-only="teacher">
@@ -1000,7 +1026,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     <button type="button" role="tab" aria-selected="false" data-seg="load">Нагрузка</button>
   </div>
   <div data-segpane="disc"><div class="group" id="tDiscList"></div></div>
-  <div data-segpane="load" hidden><h2 class="h2">Проведено часов, осень <i class="src">Кабинет кафедры</i></h2><div class="group plain" id="tLoad"></div><p class="note">Часы берутся из журнала нагрузки в кабинете кафедры.</p></div>
+  <div data-segpane="load" hidden><h2 class="h2">Проведено часов, осень <i class="src">Кабинет кафедры</i></h2><div class="group plain" id="tLoad"></div><button class="btn sec" type="button" data-go="journal" style="margin-top:14px">Открыть журнал</button></div>
   <div data-segpane="groups" hidden>
   <div class="group" style="margin-top:16px">
     <button class="cell" type="button" data-go="t-attest"><span class="ic">РС</span><span class="tx"><b>РСОм-2201-04-00</b><small>Очная. Коммуникационный менеджмент. 24 студента</small></span><span class="pill warn">Аттестация</span></button>
@@ -1025,7 +1051,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <button class="btn" type="button" style="margin-top:18px" data-back data-bridge="WebApp.disableClosingConfirmation()|Данные сохранены" data-toast="Ведомость сохранена">Сохранить ведомость</button>
 </section>
 
-<section class="screen" data-screen="t-services" data-title="Сервисы" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-services" data-title="Сервисы" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1">Сервисы</div>
   <div class="group" style="margin-top:14px">
     <button class="cell" type="button" data-go="t-profile"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="tx"><b>Профиль</b><small>Визитка, данные, настройки</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -1048,11 +1074,9 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     <button class="cell" type="button" data-go="t-finance"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span class="tx"><b>Договоры НИР и ДПО</b><small>Распределение финансов между участниками</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="cell" type="button" data-go="t-memo"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span class="tx"><b>Мессенджеры на рабочем месте</b><small>Служебная записка: Telegram, VK Мессенджер</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
-  <h2 class="h2">Мероприятия</h2>
+  <h2 class="h2">Жизнь вуза</h2>
   <div class="group">
-    <button class="cell" type="button" data-toast="Сертификаты и дипломы рассылаются участникам на почту"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><span class="tx"><b>Сертификаты и дипломы</b><small>Создание и рассылка по мероприятиям</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-    <button class="cell" type="button" data-toast="Результаты олимпиад в форме онлайн-тестирования"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><span class="tx"><b>Олимпиады и тестирования</b><small>Рассылка результатов, предпросмотр тестов</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-    <button class="cell" type="button" data-toast="Кто записался на ваши мероприятия"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span><span class="tx"><b>Записи на мероприятия</b></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button class="cell" type="button" data-go="events"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span class="tx"><b>Календарь событий</b><small>Записаться или предложить своё</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
   <h2 class="h2">Аналитика</h2>
   <div class="group">
@@ -1076,7 +1100,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   </div>
 </section>
 
-<section class="screen" data-screen="t-instructions" data-title="Инструкции" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-instructions" data-title="Инструкции" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1">Инструкции</div>
   <input class="input" type="search" placeholder="Поиск по инструкциям" data-filter="#tInstr" style="margin-top:14px" aria-label="Поиск по инструкциям">
   <div class="group plain" id="tInstr" style="margin-top:14px">
@@ -1096,7 +1120,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   </div>
 </section>
 
-<section class="screen" data-screen="t-analytics" data-title="Аналитика" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-analytics" data-title="Аналитика" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1">Аналитика</div>
   <p class="sub">Отчёты Power BI открываются отдельно. Аудиторный фонд уже встроен в пары</p>
   <div class="group" style="margin-top:14px">
@@ -1108,7 +1132,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <p class="note">Набор отчётов зависит от прав сотрудника в ЛК.</p>
 </section>
 
-<section class="screen" data-screen="t-docs" data-title="Договоры и согласия" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-docs" data-title="Договоры и согласия" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1">Договоры и согласия</div>
   <h2 class="h2">Договоры и доп. соглашения</h2>
   <div class="group">
@@ -1120,7 +1144,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   </div>
 </section>
 
-<section class="screen" data-screen="t-polls" data-title="Опросы" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-polls" data-title="Опросы" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1">Опросы и анкеты</div>
   <h2 class="h2">Ждут ответа</h2>
   <div class="group">
@@ -1135,7 +1159,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   </div>
 </section>
 
-<section class="screen" data-screen="poll-t" data-title="Опрос сотрудника" data-tab="t-services" data-role-only="teacher staff dean" data-onenter="closingOn">
+<section class="screen" data-screen="poll-t" data-title="Опрос сотрудника" data-tab="t-services" data-role-only="teacher staff dean uvr" data-onenter="closingOn">
   <div class="steps"><i class="on"></i><i></i><i></i><i></i></div>
   <p class="sub">Вопрос 1 из 4</p>
   <div class="h1" style="font-size:22px;margin-top:6px">Насколько вас устраивает оснащение аудиторий, где вы ведёте занятия?</div>
@@ -1150,7 +1174,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   </div>
 </section>
 
-<section class="screen" data-screen="t-finance" data-title="Договоры НИР и ДПО" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-finance" data-title="Договоры НИР и ДПО" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1">Договоры НИР и ДПО</div>
   <p class="sub">Распределение финансов между участниками</p>
   <div class="segctl" role="tablist" style="margin-top:14px">
@@ -1168,7 +1192,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   </div>
 </section>
 
-<section class="screen" data-screen="t-memo" data-title="Мессенджеры" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-memo" data-title="Мессенджеры" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1" style="font-size:22px">Мессенджеры на рабочем месте</div>
   <p class="sub">Служебная записка: кому для работы нужны мессенджеры, в том числе Telegram</p>
   <div class="group plain" style="margin-top:14px">
@@ -1178,7 +1202,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <button class="btn sec" type="button" style="margin-top:14px" data-toast="Форма добавления сотрудника">Добавить сотрудника</button>
 </section>
 
-<section class="screen" data-screen="t-qr" data-title="Виртуальная визитка" data-tab="t-services" data-role-only="teacher staff dean" data-onenter="brightOn">
+<section class="screen" data-screen="t-qr" data-title="Виртуальная визитка" data-tab="t-services" data-role-only="teacher staff dean uvr" data-onenter="brightOn">
   <div class="qr-card">
     <svg id="qrTeacherCard" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR-код визитки"></svg>
     <b data-me="name"></b>
@@ -1188,7 +1212,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <button class="btn sec" type="button" style="margin-top:14px" data-bridge="WebApp.shareMaxContent({link})|Отправить визитку в чат MAX" data-toast="Визитка отправлена">Отправить в чат</button>
 </section>
 
-<section class="screen" data-screen="t-profile" data-title="Профиль" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="t-profile" data-title="Профиль" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="prof">
     <div class="avatar" data-me="ini"></div>
     <h2 data-me="name"></h2>
@@ -1208,7 +1232,8 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <div class="group" role="radiogroup">
     <button class="radio" type="button" role="radio" aria-checked="true" data-role="teacher"><span class="dot"></span><span><b>Преподаватель</b><small>Пары, предметы, работы студентов</small></span></button>
     <button class="radio" type="button" role="radio" aria-checked="false" data-role="staff"><span class="dot"></span><span><b>Сотрудник кафедры</b><small>Задачи, программы, нагрузка, аудитории</small></span></button>
-    <button class="radio" type="button" role="radio" aria-checked="false" data-role="dean"><span class="dot"></span><span><b>Сотрудник деканата</b><small>Заявления, ведомости, задолженности</small></span></button>
+    <button class="radio" type="button" role="radio" aria-checked="false" data-role="dean"><span class="dot"></span><span><b>Сотрудник деканата / ОКР</b><small>Заявления, ведомости, задолженности</small></span></button>
+    <button class="radio" type="button" role="radio" aria-checked="false" data-role="uvr"><span class="dot"></span><span><b>Сотрудник УВР</b><small>Проверка мероприятий, календарь событий</small></span></button>
     <button class="radio" type="button" role="radio" aria-checked="false" data-toast="Роль «Аспирант» появится в следующих версиях"><span class="dot"></span><span><b>Аспирант</b><small>Индивидуальный план</small></span></button>
   </div>
   <h2 class="h2">Настройки</h2>
@@ -1229,11 +1254,11 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   <p class="note">Нажмите на имя, чтобы открыть файл работы. Оценка попадёт в журнал оценок Moodle.</p>
   <button class="btn" type="button" style="margin-top:18px" data-save-grades>Сохранить оценки</button>
 </section>
-<section class="screen" data-screen="inbox" data-title="Входящие" data-tab="inbox" data-role-only="student teacher staff dean" data-onenter="inbox"><div class="h1">Входящие</div><div id="inboxBody"></div></section>
-<section class="screen" data-screen="mail" data-title="Письмо" data-tab="inbox" data-role-only="student teacher staff dean" data-onenter="mail"><div id="mailBody"></div></section>
-<section class="screen" data-screen="task" data-title="Задача документооборота" data-tab="inbox" data-role-only="teacher staff dean" data-onenter="task"><div id="taskBody"></div></section>
-<section class="screen" data-screen="links" data-title="Подключённые сервисы" data-role-only="student teacher staff dean" data-onenter="links"><div class="h1">Подключённые сервисы</div><div id="linksBody"></div></section>
-<section class="screen" data-screen="t-result" data-title="Результаты опроса" data-tab="t-services" data-role-only="teacher staff dean">
+<section class="screen" data-screen="inbox" data-title="Входящие" data-tab="inbox" data-role-only="student teacher staff dean uvr" data-onenter="inbox"><div class="h1">Входящие</div><div id="inboxBody"></div></section>
+<section class="screen" data-screen="mail" data-title="Письмо" data-tab="inbox" data-role-only="student teacher staff dean uvr" data-onenter="mail"><div id="mailBody"></div></section>
+<section class="screen" data-screen="task" data-title="Задача документооборота" data-tab="inbox" data-role-only="teacher staff dean uvr" data-onenter="task"><div id="taskBody"></div></section>
+<section class="screen" data-screen="links" data-title="Подключённые сервисы" data-role-only="student teacher staff dean uvr" data-onenter="links"><div class="h1">Подключённые сервисы</div><div id="linksBody"></div></section>
+<section class="screen" data-screen="t-result" data-title="Результаты опроса" data-tab="t-services" data-role-only="teacher staff dean uvr">
   <div class="h1" style="font-size:22px">Работа во время учёбы</div>
   <p class="sub">Опрос студентов, 1 200 ответов <i class="src">ЛК</i></p>
   <h2 class="h2">Чем вы заняты кроме учёбы?</h2>
@@ -1248,6 +1273,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     <button class="avatar" type="button" data-go="t-profile" aria-label="Профиль" data-me="ini"></button>
   </div>
   <div id="sTodayBody"></div>
+  <div data-ev-soon></div>
 </section>
 <section class="screen" data-screen="s-dept" data-title="Кафедра" data-tab="s-dept" data-role-only="staff">
   <div class="h1">Кафедра</div>
@@ -1285,12 +1311,20 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     <button class="avatar" type="button" data-go="t-profile" aria-label="Профиль" data-me="ini"></button>
   </div>
   <div id="dTodayBody"></div>
+  <div data-ev-soon></div>
 </section>
-<section class="screen" data-screen="d-office" data-title="Деканат" data-tab="d-office" data-role-only="dean" data-onenter="office"><div class="h1">Деканат</div><p class="sub">Осенний семестр 2026/27</p><div id="officeBody"></div></section>
+<section class="screen" data-screen="d-office" data-title="Деканат / ОКР" data-tab="d-office" data-role-only="dean" data-onenter="office"><div class="h1">Деканат / ОКР</div><p class="sub">Осенний семестр 2026/27</p><div id="officeBody"></div></section>
 <section class="screen" data-screen="d-app" data-title="Заявление студента" data-tab="d-office" data-role-only="dean" data-onenter="dApp"><div id="dAppBody"></div></section>
 
-<section class="screen" data-screen="jobs" data-title="Ярмарка вакансий" data-role-only="student teacher staff dean" data-onenter="jobs"><div class="h1">Ярмарка вакансий</div><div id="jobsBody"></div></section>
-<section class="screen" data-screen="job" data-title="Вакансия" data-role-only="student teacher staff dean" data-onenter="job"><div id="jobBody"></div></section>
+<section class="screen" data-screen="events" data-title="Календарь событий" data-role-only="student teacher staff dean uvr" data-onenter="events"><div class="row-between"><div class="h1">События</div><button class="link" type="button" data-open="ev-form:new">Предложить своё</button></div><div id="evBody"></div></section>
+<section class="screen" data-screen="event" data-title="Мероприятие" data-role-only="student teacher staff dean uvr" data-onenter="event"><div id="eventBody"></div></section>
+<section class="screen" data-screen="ev-form" data-title="Новое мероприятие" data-role-only="student teacher staff dean uvr" data-onenter="evForm"><div id="evFormBody"></div></section>
+<section class="screen" data-screen="u-mod" data-title="Мероприятия на проверку" data-tab="u-mod" data-role-only="uvr" data-onenter="uMod"><div class="h1">Мероприятия на проверку</div><div id="modBody"></div></section>
+<section class="screen" data-screen="journal" data-title="Журнал нагрузки" data-tab="t-groups" data-role-only="teacher" data-onenter="journal"><div class="h1">Журнал нагрузки</div><p class="sub">Осенний семестр 2026/27 <i class="src">Кабинет кафедры</i></p><div id="jBody"></div></section>
+<section class="screen" data-screen="j-add" data-title="Запись в журнал нагрузки" data-tab="t-groups" data-role-only="teacher" data-onenter="jAdd"><div id="jAddBody"></div></section>
+
+<section class="screen" data-screen="jobs" data-title="Ярмарка вакансий" data-role-only="student teacher staff dean uvr" data-onenter="jobs"><div class="h1">Ярмарка вакансий</div><div id="jobsBody"></div></section>
+<section class="screen" data-screen="job" data-title="Вакансия" data-role-only="student teacher staff dean uvr" data-onenter="job"><div id="jobBody"></div></section>
 
       </main>
 
@@ -1319,6 +1353,8 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
         <div class="btn-row">
           <button class="btn" type="button" id="pairProgram" data-close>Весь предмет</button>
           <button class="btn sec" type="button" data-bridge="WebApp.shareMaxContent({text})|Поделиться в чат MAX" data-toast="Пара отправлена в чат группы" data-close>Поделиться</button>
+          <button class="btn" type="button" id="pairJournal" hidden style="grid-column:1/-1">Внести в журнал нагрузки</button>
+          <p class="note" id="pairJNote" hidden style="grid-column:1/-1;margin:0"></p>
           <button class="btn sec" type="button" id="pairAttend" data-go="t-attend" data-close hidden style="grid-column:1/-1">Посещаемость</button>
         </div>
       </div>
@@ -1436,6 +1472,8 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     edoc:{n:'Документооборот',f:'1С:Документооборот',u:'внутренняя сеть вуза'},
     pbi:{n:'Power BI',f:'Сервер отчётов Power BI',u:'внутренняя сеть вуза'},
     market:{n:'Ярмарка',f:'Ярмарка вакансий ВятГУ',u:'market.vyatsu.ru'},
+    site:{n:'Сайт ВятГУ',f:'Сайт ВятГУ, 1С-Битрикс',u:'new.vyatsu.ru'},
+    dobro:{n:'Добро.РФ',f:'Добро.РФ, учёт участия',u:'dobro.ru'},
     max:{n:'MAX',f:'Мессенджер MAX',u:'max.ru'}};
   const src = k => `<i class="src">${SRC[k].n}</i>`;
   const SCR = {today:{lk:'пары, оценки, заявления',moodle:'срок сдачи задания',smail:'новые письма'},
@@ -1454,6 +1492,8 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     jobs:{market:'вакансии и фильтры',lk:'направление подготовки студента'}, job:{market:'вакансия и контакты'},
     'd-today':{edoc:'задачи',lk:'заявления, ведомости, оценки',mail:'письма'}, 'd-office':{lk:'заявления, ведомости, задолженности'}, 'd-app':{lk:'заявление и решение'}, bot:{max:'сообщения бота'},
     task:{edoc:'задача, файлы, исполнение'}, 't-analytics':{pbi:'отчёты'}, 't-result':{lk:'сводные ответы'}};
+  SCR.events={site:'события, записи, заявки'}; SCR.event={site:'карточка, запись, статус',dobro:'страница мероприятия, участие и часы'}; SCR['ev-form']={site:'новая заявка'}; SCR['u-mod']={site:'заявки и решения'};
+  SCR.journal={kaf:'строки нагрузки и записи',lk:'пары из расписания'}; SCR['j-add']={kaf:'новая запись',lk:'пара из расписания'};
   function sourcesOf(id){
     const post = role==='student' ? 'smail' : 'mail';
     if(id==='inbox') return role==='student' ? {smail:'письма',moodle:'события курсов',lk:'уведомления'} : {mail:'письма',edoc:'задачи',...(role==='teacher'?{moodle:'события курсов'}:{}),lk:'уведомления'};
@@ -1494,20 +1534,20 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   const MSG = [
     {id:'m1',r:'student',k:'mail',from:'Берёзина О. П.',s:'Вопросы к экзамену',when:'16:40',nw:1,b:'Добрый день!\n\nПрикрепляю список вопросов к экзамену по коммуникационному менеджменту. На последней практике разберём сложные темы, присылайте, что непонятно.\n\nО. П. Берёзина',f:['Вопросы к экзамену.pdf']},
     {id:'m2',r:'student',k:'moodle',from:'Коммуникационный менеджмент',s:'Задание 4: осталось 3 дня',when:'12:00',nw:1,b:'Срок сдачи задания «Стратегия для организации» – 18 декабря, 23:59. Работа ещё не загружена.',d:'cm'},
-    {id:'m3',r:'student',k:'lk',from:'Личный кабинет',s:'Окно тестирования ФОС',when:'09:30',b:'Дистанционно с прокторингом: 12–23 января.\nВ компьютерных классах: с 25 января по 5 февраля.'},
-    {id:'m4',r:'student',k:'mail',from:'Деканат',s:'Собрание группы 17 декабря',when:'вчера',b:'Уважаемые студенты!\n\n17 декабря в 15:00 в аудитории 14-319 пройдёт собрание по итогам семестра. Старостам подготовить списки.'},
+    {id:'m3',r:'student',k:'lk',from:'Личный кабинет',s:'Окно тестирования ФОС',when:'09:30',b:'Дистанционно с прокторингом: 12-23 января.\nВ компьютерных классах: с 25 января по 5 февраля.'},
+    {id:'m4',r:'student',k:'mail',from:'Деканат / ОКР',s:'Собрание группы 17 декабря',when:'вчера',b:'Уважаемые студенты!\n\n17 декабря в 15:00 в аудитории 14-319 пройдёт собрание по итогам семестра. Старостам подготовить списки.'},
     {id:'m5',r:'student',k:'lk',from:'Личный кабинет',s:'Куда обращаться за технической поддержкой',when:'вчера',b:'Контакты поддержки для студентов и преподавателей собраны в разделе «Инструкции».'},
-    {id:'w1',r:'teacher staff dean',k:'mail',from:'Учебный отдел',s:'График экзаменов на январь',when:'16:10',nw:1,b:'Коллеги, добрый день!\n\nНаправляем проект графика экзаменов. Замечания принимаем до 17 декабря ответом на это письмо.',f:['График экзаменов.xlsx']},
+    {id:'w1',r:'teacher staff dean uvr',k:'mail',from:'Учебный отдел',s:'График экзаменов на январь',when:'16:10',nw:1,b:'Коллеги, добрый день!\n\nНаправляем проект графика экзаменов. Замечания принимаем до 17 декабря ответом на это письмо.',f:['График экзаменов.xlsx']},
     {id:'w2',r:'teacher',k:'mail',from:'Вершинина А. Д., РСОм-2201',s:'Вопрос по заданию 4',when:'14:22',nw:1,b:'Ольга Павловна, здравствуйте!\n\nМожно ли взять для стратегии некоммерческую организацию?\n\nАнна Вершинина'},
     {id:'w3',r:'teacher',k:'moodle',from:'Коммуникационный менеджмент',s:'6 работ ждут проверки',when:'11:05',nw:1,b:'Студенты РСОм-2201-04-00 загрузили 6 работ по заданию 3 «Карта стейкхолдеров».',go:'t-check'},
     {id:'w4',r:'staff',k:'mail',from:'Компания «Пример»',s:'Практика для студентов весной',when:'13:18',nw:1,b:'Здравствуйте!\n\nГотовы принять на практику пять студентов в марте. Подскажите, какие документы нужны с нашей стороны?'},
     {id:'w6',r:'dean',k:'mail',from:'Староста РСОб-2301',s:'Список группы на пересдачу',when:'13:40',nw:1,b:'Здравствуйте!\n\nНаправляю список группы на пересдачу 22 декабря.',f:['Список.xlsx']},
-    {id:'w5',r:'teacher staff dean',k:'lk',from:'Личный кабинет',s:'Журнал посещаемости',when:'09:00',b:'Отмечайте студентов на каждой паре и ставьте статус «Проведено». Отметки старосты видны рядом с вашими.'}];
+    {id:'w5',r:'teacher staff dean uvr',k:'lk',from:'Личный кабинет',s:'Журнал посещаемости',when:'09:00',b:'Отмечайте студентов на каждой паре и ставьте статус «Проведено». Отметки старосты видны рядом с вашими.'}];
   const TASKS = [
-    {id:'t1',r:'teacher staff dean',v:'Исполнить',s:'О предоставлении сведений о практике студентов',num:'вх00-00-0101 от 14.12.2026',from:'Министерство образования региона',due:'Завтра, 12:00',hot:1,author:'Зимин К. А.',chain:[['Ректорат','В работу','14 декабря, 14:26'],['Зимин К. А., учебное управление','Подготовить сведения по кафедре','15 декабря, 09:30']],f:['Письмо.pdf','Приложение 1.xlsx','Резолюция.pdf'],nw:1},
+    {id:'t1',r:'teacher staff dean uvr',v:'Исполнить',s:'О предоставлении сведений о практике студентов',num:'вх00-00-0101 от 14.12.2026',from:'Министерство образования региона',due:'Завтра, 12:00',hot:1,author:'Зимин К. А.',chain:[['Ректорат','В работу','14 декабря, 14:26'],['Зимин К. А., учебное управление','Подготовить сведения по кафедре','15 декабря, 09:30']],f:['Письмо.pdf','Приложение 1.xlsx','Резолюция.pdf'],nw:1},
     {id:'t2',r:'staff',v:'Исполнить',s:'О вакансиях для выпускников',num:'вх00-00-0102 от 11.12.2026',from:'Центр занятости',due:'21 декабря, 17:00',author:'Зимин К. А.',chain:[['Зимин К. А., учебное управление','Для подготовки ответа','11 декабря, 16:59']],f:['Письмо.pdf'],nw:1},
-    {id:'t3',r:'teacher staff dean',v:'Ознакомиться',s:'График отпусков на 2027 год',num:'№ 12 от 10.12.2026',from:'Управление кадров',due:'Без срока',author:'Управление кадров',chain:[],f:['График отпусков.pdf'],nw:1},
-    {id:'t4',r:'teacher staff dean',v:'Ознакомиться',s:'План проверок безопасности',num:'№ 15 от 09.12.2026',from:'Отдел безопасности',due:'Без срока',author:'Отдел безопасности',chain:[],f:['План.pdf'],nw:1}];
+    {id:'t3',r:'teacher staff dean uvr',v:'Ознакомиться',s:'График отпусков на 2027 год',num:'№ 12 от 10.12.2026',from:'Управление кадров',due:'Без срока',author:'Управление кадров',chain:[],f:['График отпусков.pdf'],nw:1},
+    {id:'t4',r:'teacher staff dean uvr',v:'Ознакомиться',s:'План проверок безопасности',num:'№ 15 от 09.12.2026',from:'Отдел безопасности',due:'Без срока',author:'Отдел безопасности',chain:[],f:['План.pdf'],nw:1}];
   const JOBS = {
     j1:{t:'Контент-менеджер',f:'Агентство «Пример Медиа»',sal:'от 45 000 до 60 000 ₽ на руки',e:'full',d:'14 декабря',my:1,tags:['Без опыта работы'],s:[['Основные обязанности',['Вести сайт и страницы компании в соцсетях','Готовить контент-план на месяц','Собирать статистику публикаций']],['Требования к образованию и навыкам',['Высшее образование или последний курс','Грамотная письменная речь']],['Условия работы',['График 5/2, офис в центре Кирова','Наставник на первые три месяца']]]},
     j2:{t:'Стажёр в отдел рекламы',f:'Фабрика «Образец»',sal:'25 000 ₽',e:'intern',d:'11 декабря',my:1,tags:['Удобно совмещать с учёбой','Без опыта работы'],s:[['Основные обязанности',['Помогать в подготовке рекламных кампаний','Готовить обзоры рынка']],['Условия работы',['20 часов в неделю, гибкий график','Можно оформить как практику']]]},
@@ -1532,11 +1572,13 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     student:[['вчера, 20:00','Завтра 2 пары. Первая в 17:20, аудитория 14-319.','Расписание','go:schedule'],['09:15','Справка по месту требования готова.','Открыть справку','go:app-status'],['12:00','Коммуникационный менеджмент: до сдачи задания 4 осталось 3 дня.','Открыть задание','open:disc:cm:mats'],['15:30','На Ярмарке новая стажировка по вашему направлению.','Открыть вакансию','open:job:j2'],['17:10','Через 10 минут лекция. Аудитория 14-319.','Открыть пару','pair']],
     teacher:[['вчера, 20:00','Завтра 3 пары. Первая в 14:00, аудитория 14-210.','Расписание','go:t-schedule'],['11:05','Студенты сдали 6 работ по заданию 3.','Проверить работы','go:t-check'],['14:30','Новая задача в документообороте. Срок: завтра, 12:00.','Открыть задачу','open:task:t1'],['16:10','Новое письмо: Учебный отдел.','Прочитать','open:mail:w1']],
     staff:[['10:20','Программа «Корпоративные коммуникации» отправлена на согласование.','Открыть программы','go:s-dept'],['14:30','Новая задача в документообороте. Срок: завтра, 12:00.','Открыть задачу','open:task:t1'],['16:10','Новое письмо: Учебный отдел.','Прочитать','open:mail:w1']],
-    dean:[['09:00','Две ведомости просрочены.','Открыть ведомости','office:sheets'],['11:20','Поступило новое заявление студента.','Открыть заявление','open:d-app:a1'],['14:30','Новая задача в документообороте. Срок: завтра, 12:00.','Открыть задачу','open:task:t1']]};
+    dean:[['09:00','Две ведомости просрочены.','Открыть ведомости','office:sheets'],['11:20','Поступило новое заявление студента.','Открыть заявление','open:d-app:a1'],['14:30','Новая задача в документообороте. Срок: завтра, 12:00.','Открыть задачу','open:task:t1']],
+    uvr:[['16:20','Новая заявка на мероприятие: «Вечер настольных игр».','Проверить','open:event:9'],['16:10','Новое письмо: Учебный отдел.','Прочитать','open:mail:w1']]};
   const CMDS = {student:[['Пары завтра','Завтра 2 пары, с 15:45 до 18:50. Аудитория 14-308.','go:schedule','Расписание'],['Оплата','Задолженности нет. Следующий платёж до 31 января.','go:pay','Открыть оплату'],['Вакансии','По вашему направлению 14 вакансий, из них одна стажировка.','go:jobs','Открыть Ярмарку']],
     teacher:[['Пары завтра','Завтра 2 пары, с 11:45 до 15:30. Аудитория 14-210.','go:t-schedule','Расписание'],['Мои задачи','','inbox:edoc','Открыть задачи']],
-    staff:[['Мои задачи','','inbox:edoc','Открыть задачи']],dean:[['Мои задачи','','inbox:edoc','Открыть задачи'],['Заявления','','office:apps','Открыть заявления']]};
-  const botLog = {student:[],teacher:[],staff:[],dean:[]};
+    staff:[['Мои задачи','','inbox:edoc','Открыть задачи']],dean:[['Мои задачи','','inbox:edoc','Открыть задачи'],['Заявления','','office:apps','Открыть заявления']],
+    uvr:[['События','Сегодня в календаре одно событие, на этой неделе четыре.','go:events','Открыть календарь']]};
+  const botLog = {student:[],teacher:[],staff:[],dean:[],uvr:[]};
   let down = '';
   let toCheck = [];
   const cur = {disc:'cm',office:'apps','d-app':'a1',job:'j1',mail:null,task:null,filter:'all',seg:'about'};
@@ -1545,8 +1587,9 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   const unread = () => mine(MSG).filter(m=>m.nw).length + openTasks().filter(t=>t.nw).length;
   const ME = {student:['Вершинина Анна Дмитриевна','Анна','АВ'],teacher:['Берёзина Ольга Павловна','Ольга Павловна','ОБ','Доцент кафедры журналистики и интегрированных коммуникаций','Доцент','op_berezina@example.ru'],
     staff:['Кравцов Денис Олегович','Денис Олегович','ДК','Специалист кафедры журналистики и интегрированных коммуникаций','Специалист','do_kravtsov@example.ru'],
-    dean:['Рябинин Глеб Андреевич','Глеб Андреевич','ГР','Специалист деканата','Специалист','ga_ryabinin@example.ru']};
-  const linkKeys = () => role==='student' ? ['lk','moodle','kaf','smail','market','max'] : role==='dean' ? ['lk','mail','edoc','pbi','market','max'] : ['lk','kaf','moodle','mail','edoc','pbi','market','max'];
+    dean:['Рябинин Глеб Андреевич','Глеб Андреевич','ГР','Специалист деканата / ОКР','Специалист','ga_ryabinin@example.ru'],
+    uvr:['Ветлугина Софья Викторовна','Софья Викторовна','СВ','Специалист управления воспитательной работы','Специалист','sv_vetlugina@example.ru']};
+  const linkKeys = () => role==='student' ? ['lk','moodle','kaf','smail','market','site','dobro','max'] : ['dean','uvr'].includes(role) ? ['lk','mail','edoc','pbi','market','site','dobro','max'] : ['lk','kaf','moodle','mail','edoc','pbi','market','site','dobro','max'];
 
   function lessonExtra(l, r){
     const d = DISC[discKey(l.n)], n = d.tp[d.now].m.length, w = n===1?'материал':n<5?'материала':'материалов';
@@ -1565,7 +1608,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
       ${d.d}<b>${d.n}</b><i class="${sched[role][d.n].length?'':'none'}"></i></button>`).join('');
     const ls = sched[role][sel]; const info = days.find(d=>d.n===sel);
     list.innerHTML = `<p class="sub" style="margin:0 4px">${info.full}</p>` + (ls.length ? ls.map(l=>lessonHTML(l,role)).join('') :
-      `<div class="empty"><b>Пар нет</b>${role==='student'?'Ближайшая – в пятницу, 17:20. Управление брендом':'Ближайшая – в пятницу, 10:00'}</div>`);
+      `<div class="empty"><b>Пар нет</b>${role==='student'?'Ближайшая – в пятницу, 17:20. Управление брендом':'Ближайшая – в пятницу, 10:00'}</div>`) + dayEvents(sel);
     $$('.day', week).forEach(b => b.onclick = () => renderWeek(role, +b.dataset.day));
   }
   function renderGrades(){
@@ -1641,7 +1684,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     const on=cur.office;
     const apps=`<div class="group" style="margin-top:14px">${DAPPS.map(appRow).join('')}</div><p class="note">Студент сразу видит решение в своём приложении. ${src('lk')}</p>`;
     const sheets=`<div class="group plain" style="margin-top:14px">${SHEETS.map((s,i)=>`<div class="cell"><span class="tx"><b>${s.n}</b><small>${s.i}. ${s.w}</small>${s.c==='bad'?`<button class="link" type="button" data-remind="${i}" style="min-height:32px">${s.sent?'Напоминание отправлено':'Напомнить преподавателю'}</button>`:''}</span><span class="pill ${s.c}">${s.st}</span></div>`).join('')}</div>`;
-    const debts=`<div class="group" style="margin-top:14px">${DEBTS.map(d=>`<div class="cell"><span class="tx"><b>${d.who}, ${d.g}</b><small>${d.l.join('; ')}</small><small>Пересдача: ${d.d}</small></span><span class="pill bad">${d.l.length}</span></div>`).join('')}</div><p class="note">Список видит только деканат. ${src('lk')}</p>`;
+    const debts=`<div class="group" style="margin-top:14px">${DEBTS.map(d=>`<div class="cell"><span class="tx"><b>${d.who}, ${d.g}</b><small>${d.l.join('; ')}</small><small>Пересдача: ${d.d}</small></span><span class="pill bad">${d.l.length}</span></div>`).join('')}</div><p class="note">Список видит только деканат / ОКР. ${src('lk')}</p>`;
     $('#officeBody').innerHTML = segs([['apps','Заявления'],['sheets','Ведомости'],['debts','Долги']],on)+pane('apps',on,apps)+pane('sheets',on,sheets)+pane('debts',on,debts);
   }
   function renderDApp(){
@@ -1675,6 +1718,135 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
       ${j.s.map(([h,l])=>`<h2 class="h2">${h}</h2><div class="letter"><ul style="margin:0;padding-left:18px">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
       <h2 class="h2">Как откликнуться</h2><div id="jobC"><button class="btn" type="button" data-jobc>Показать контакты</button></div>
       <div class="btn-row" style="margin-top:12px"><button class="btn sec" type="button" data-bridge="WebApp.shareMaxContent()|Отправка вакансии в чат MAX" data-toast="Выберите чат, чтобы отправить вакансию">Поделиться</button><button class="btn sec" type="button" data-bridge="WebApp.openLink('https://market.vyatsu.ru/vacancy')|Открывает внешний браузер" data-toast="Открываем вакансию на сайте">На сайте</button></div>`;
+  }
+  const EVT={culture:'Культура',sport:'Спорт',science:'Наука',career:'Карьера',volunteer:'Волонтёрство',life:'Жизнь вуза'};
+  const EVA={all:'Для всех',students:'Для студентов',staff:'Для сотрудников'};
+  const EVS={new:['info','На проверке'],back:['bad','Вернули'],no:['mute','Отклонено']};
+  const mkEv=(id,d,t,e,type,aud,n,pl,lim,cnt,org,txt,x={})=>({id,d,t,e,type,aud,n,pl,lim,cnt,org,txt,st:'ok',by:'uvr',go:{},h:0,track:'',k:['viewer','member'],pt:'',...x});
+  const EVENTS=[
+    mkEv(1,'2026-12-24','09:00','21:00','life','all','Обмен книгами в холле','Холл корпуса 14',0,31,'Библиотека','Принесите книгу, которую прочитали, и заберите другую. Полка стоит весь день.'),
+    mkEv(2,'2026-12-16','17:30','19:00','career','students','Как говорить на камеру','Ауд. 14-319',25,18,'Кафедра журналистики и интегрированных коммуникаций','Практикум для тех, кому неловко в кадре. Возьмите телефон и наушники.',{k:['member','expert']}),
+    mkEv(3,'2026-12-17','18:00','20:30','culture','all','Концерт студенческого клуба','Актовый зал',300,142,'Студенческий клуб','Выступают студенческие коллективы. Вход свободный, места в зале не закреплены.',{h:4,track:1,pt:'Киноклуб'}),
+    mkEv(4,'2026-12-19','15:45','17:15','science','students','Разбор конкурсных заявок','Ауд. 14-305',30,12,'Отдел студенческой науки','Покажем три заявки на конкурс студенческих проектов и разберём, что в них сработало.'),
+    mkEv(5,'2026-12-21','12:00','13:00','life','staff','Чай с новыми сотрудниками','Комната 1-108',20,9,'Управление персонала','Знакомимся с теми, кто пришёл в этом семестре. Никаких презентаций.'),
+    mkEv(6,'2026-12-22','16:00','19:00','sport','all','Турнир по настольному теннису','Спортзал № 2',32,27,'Спортивный клуб','Студенты и преподаватели играют в одной сетке. Ракетки дадим.',{track:1}),
+    mkEv(7,'2026-12-15','09:00','21:00','volunteer','all','Сбор вещей для приюта','Холл корпуса 1',0,16,'Волонтёрский центр','Нужны корм, пледы и миски. Приходите разбирать в любое время, смена длится три часа.',{h:3,track:1,ready:11,k:['member']}),
+    mkEv(8,'2026-12-28','18:00','20:00','culture','all','Кино после пар','Ауд. 1-226',60,24,'Киноклуб','Короткий метр студентов и разговор с авторами.',{k:['viewer','speaker']}),
+    mkEv(9,'2026-12-18','17:20','19:00','culture','students','Вечер настольных игр','Ауд. 14-210',24,0,'Вершинина А., РСОм-2201-04-00','Принесём пять игр, объясним правила. Приходите командой или по одному.',{st:'new',by:'student'})];
+  const evF={v:'month',type:'',aud:'',pl:'',q:'',day:'2026-12-15'}, TODAY='2026-12-15';
+  const MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'], WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  const evDate=d=>`${WD[new Date(d+'T00:00Z').getUTCDay()]}, ${+d.slice(8)} ${MN[+d.slice(5,7)-1]}`, dot=t=>`<i class="ev-dot ${t}"></i>`;
+  const hx=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const evSee=()=>EVENTS.filter(e=>e.by===role||role==='uvr'||e.st==='ok'&&(role!=='student'||e.aud!=='staff')).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+  const evLive=()=>evSee().filter(e=>e.st==='ok');
+  const evPill=e=>e.st!=='ok'?`<span class="pill ${EVS[e.st][0]}">${EVS[e.st][1]}</span>`:e.go[role]?`<span class="pill ok">${e.go[role]===2?'Вы были':'Вы идёте'}</span>`:'';
+  const evRow=e=>`<button class="cell" type="button" data-open="event:${e.id}"><span class="ev-date"><b>${+e.d.slice(8)}</b>${MN[+e.d.slice(5,7)-1].slice(0,3)}</span><span class="tx"><b>${hx(e.n)}</b><small>${e.t}, ${hx(e.pl)}</small><small>${dot(e.type)}${EVT[e.type]}</small></span>${evPill(e)||chev}</button>`;
+  const evGroup=l=>`<div class="group">${l.map(evRow).join('')}</div>`;
+  const dayEvents=n=>{ const l=evLive().filter(e=>e.d==='2026-12-'+n); return l.length?`<h2 class="h2">События дня ${src('site')}</h2>${evGroup(l)}`:''; };
+  function syncLife(){
+    const l=evLive().filter(e=>e.d>=TODAY), show=l.filter(e=>e.go[role]).concat(l.filter(e=>!e.go[role])).slice(0,3).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+    $$('[data-ev-soon]').forEach(x=>x.innerHTML=`<div class="row-between"><h2 class="h2">Скоро в вузе ${src('site')}</h2><button class="link" type="button" data-go="events">Календарь</button></div>${evGroup(show)}`);
+    const n=jMiss().length; $('[data-j-row]').hidden=!n; $('[data-j-n]').textContent=n;
+    ['student','teacher'].forEach(r=>{ const b=$(`[data-week="${r}"] [aria-selected="true"]`); if(b&&r===role) renderWeek(r,+b.dataset.day); });
+  }
+  function evList(){
+    const l=evLive().filter(e=>(!evF.type||e.type===evF.type)&&(!evF.aud||e.aud===evF.aud||e.aud==='all')&&(!evF.pl||e.pl===evF.pl)&&(!evF.q||(e.n+e.pl+e.org).toLowerCase().includes(evF.q.toLowerCase())));
+    if(evF.v==='mine'){ const a=evSee(), my=a.filter(e=>e.go[role]&&e.by!==role), own=a.filter(e=>e.by===role); return (my.length?`<h2 class="h2">Я иду</h2>${evGroup(my)}`:'')+(own.length?`<h2 class="h2">Я организую</h2>${evGroup(own)}`:'')||'<div class="empty"><b>Пока пусто</b>Запишитесь на что-нибудь или предложите своё</div>'; }
+    const soon=l.filter(e=>e.d>=TODAY);
+    if(evF.v==='list') return soon.length?evGroup(soon):'<div class="empty"><b>Ничего не нашлось</b>Снимите фильтр или предложите своё мероприятие</div>';
+    let g=''; for(let i=-1;i<34;i++){ const d=new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10), on=l.filter(e=>e.d===d); g+=`<button type="button" data-ev="day:${d}" class="${d.slice(5,7)!=='12'?'out':''} ${d===TODAY?'today':''}" aria-pressed="${d===evF.day}" aria-label="${evDate(d)}, событий: ${on.length}">${+d.slice(8)}<span>${on.map(e=>dot(e.type)).join('')}</span></button>`; }
+    const on=l.filter(e=>e.d===evF.day), next=soon.filter(e=>e.d>evF.day).slice(0,3);
+    return `<p class="sub" style="text-align:center;margin:4px 0 10px">Декабрь 2026</p><div class="month">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<em>${x}</em>`).join('')}${g}</div><h2 class="h2">${evDate(evF.day)}</h2>${on.length?evGroup(on):'<p class="sub">В этот день событий нет</p>'}${next.length?`<h2 class="h2">Дальше</h2>${evGroup(next)}`:''}`;
+  }
+  function renderEvents(){
+    const opt=(v,l,c)=>`<option value="${hx(v)}" ${v===c?'selected':''}>${hx(l)}</option>`;
+    $('#evBody').innerHTML=`<div class="segctl" role="tablist">${[['month','Месяц'],['list','Список'],['mine','Мои']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${evF.v===k}" data-ev="view:${k}">${l}</button>`).join('')}</div>
+      <div ${evF.v==='mine'?'hidden':''}><div class="chips">${Object.entries(EVT).map(([k,l])=>`<button class="chip" type="button" aria-pressed="${evF.type===k}" data-ev="type:${k}">${dot(k)}${l}</button>`).join('')}</div>
+      <div class="ev-filter"><input class="input" type="search" name="q" placeholder="Название или организатор" aria-label="Поиск" value="${hx(evF.q)}"><select class="input" name="pl" aria-label="Место">${opt('','Любое место',evF.pl)}${[...new Set(evLive().map(e=>e.pl))].sort().map(x=>opt(x,x,evF.pl)).join('')}</select><select class="input" name="aud" aria-label="Для кого">${opt('','Для кого угодно',evF.aud)}${opt('students',EVA.students,evF.aud)}${role==='student'?'':opt('staff',EVA.staff,evF.aud)}</select></div></div>
+      <div id="evList">${evList()}</div>`;
+    $$('.ev-filter .input').forEach(x=>x.oninput=()=>{ evF[x.name]=x.value; $('#evList').innerHTML=evList(); });
+  }
+  const evOf=()=>evSee().find(e=>e.id===+cur.event)||evLive()[0];
+  const EVR={viewer:'Зритель',member:'Участник',speaker:'Спикер',expert:'Эксперт',helper:'Волонтёр'}, evK=e=>[...e.k,...(e.h?['helper']:[])], asOf=e=>evK(e).includes(e.as)?e.as:evK(e)[0], asTxt=e=>EVR[asOf(e)].toLowerCase()+(asOf(e)==='helper'?`, ${e.h} ч`:'');
+  const asPick=e=>e.st!=='ok'||e.go[role]===2||evK(e).length<2||(role==='student'?e.aud==='staff':e.aud==='students')?'':`<div class="field" style="margin:16px 0 0"><span>Кем идёте</span><div class="chips" style="margin:0">${evK(e).map(k=>`<button class="chip" type="button" aria-pressed="${k===asOf(e)}" data-ev="as:${k}">${EVR[k]}</button>`).join('')}</div></div>`;
+  function dobroBox(e,own){
+    if(!e.track||e.st!=='ok') return '';
+    const done=e.sent&&e.go[role]===2&&e.share;
+    const me=e.go[role]?`<div class="cell"><span class="tx"><b>${done?'Участие передано':'Передать моё участие'}</b><small>${asTxt(e)}${done?'':', после отметки организатора'}</small></span><button class="switch" type="button" role="switch" aria-checked="${!!e.share}" aria-label="Передать моё участие" data-ev="share"></button></div>`:'';
+    const n=e.ready||0, org=own?`<div class="cell"><span class="tx"><b>Можно передать: ${e.sent?0:n}</b><small>Пришли и согласились. Уже передано: ${e.sent?n:0}</small></span>${e.sent||!n?'':'<button class="link" type="button" data-ev="hours">Передать</button>'}</div>`:'';
+    return `<h2 class="h2">Участие ${src('dobro')}</h2><div class="group plain">${me}${org}<button class="cell" type="button" data-bridge="WebApp.openLink('https://dobro.ru/')|Страница мероприятия" data-toast="Открываем Добро.РФ"><span class="tx"><b>Страница на Добро.РФ</b></span>${chev}</button></div><p class="note">Задумка: доступ к Добро.РФ ещё нужно получить.</p>`;
+  }
+  function renderEvent(){
+    const e=evOf(), day=+e.d.slice(8), own=e.by===role||role==='uvr', wait=role==='uvr'&&e.st==='new', full=e.lim&&e.cnt>=e.lim; cur.event=e.id;
+    const pairs=e.d.startsWith('2026-12-')&&sched[role]&&sched[role][day]||[], hit=e.go[role]?[]:pairs.filter(l=>l.t<e.e&&e.t<l.e);
+    const same=wait?EVENTS.filter(x=>x!==e&&x.st==='ok'&&x.d===e.d&&x.pl===e.pl&&x.t<e.e&&e.t<x.e):[];
+    $('#eventBody').innerHTML=`<p class="sub">${dot(e.type)}${EVT[e.type]}, ${EVA[e.aud].toLowerCase()} ${src('site')}</p><div class="h1" style="font-size:24px">${hx(e.n)}</div>${evPill(e)?`<div style="display:flex;margin-top:8px">${evPill(e)}</div>`:''}
+      <dl class="kv"><dt>Когда</dt><dd>${evDate(e.d)}, ${e.t}-${e.e}</dd><dt>Где</dt><dd>${hx(e.pl)}</dd><dt>Кто проводит</dt><dd>${hx(e.org)}</dd>${e.pt?`<dt>Партнёры</dt><dd>${hx(e.pt)}</dd>`:''}${e.h?`<dt>Волонтёрам</dt><dd>${e.h} ч</dd>`:''}${e.st==='ok'?`<dt>Идут</dt><dd>${e.cnt}${e.lim?` из ${e.lim}`:''}</dd>`:e.lim?`<dt>Мест</dt><dd>${e.lim}</dd>`:''}</dl><div class="letter">${hx(e.txt)}</div>
+      ${e.note?`<h2 class="h2">Комментарий УВР</h2><div class="letter">${hx(e.note)}</div>`:''}
+      ${hit.map(l=>`<div class="warn"><span>В ${l.t} у вас пара: ${l.n}</span></div>`).join('')}${same.map(x=>`<div class="warn"><span>В это время здесь уже есть «${hx(x.n)}»</span></div>`).join('')}
+      ${asPick(e)}${dobroBox(e,own)}
+      <div class="stack" style="margin-top:16px">${e.st==='ok'&&(role==='student'?e.aud!=='staff':e.aud!=='students')?e.go[role]?`${e.go[role]===1&&e.d===TODAY?'<button class="btn" type="button" data-ev="came">Я пришёл</button>':''}${e.go[role]===1?'<button class="btn sec" type="button" data-ev="go">Не пойду</button>':''}`:full?'<p class="note">Мест не осталось</p>':'<button class="btn" type="button" data-ev="go">Записаться</button>':''}
+      ${own&&e.st==='ok'&&e.d===TODAY?'<button class="btn" type="button" data-ev="qr">Отметить гостей по QR</button><div class="qr-card" id="evQr" hidden><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR-код для гостей"></svg><div class="code6">615 208</div><small>Код меняется каждые 15 секунд</small></div>':''}
+      ${own&&!wait&&e.st!=='no'?`<button class="btn ghost" type="button" data-open="ev-form:${e.id}">Изменить</button>`:''}</div>
+      ${wait?'<label class="field"><span>Комментарий автору</span><textarea class="input" id="evNote" placeholder="Обязателен, если возвращаете или отклоняете"></textarea></label><p class="err" id="evErr" role="alert" hidden>Напишите автору, почему.</p><button class="btn" type="button" data-ev="dec:ok" style="margin-top:10px">Опубликовать</button><div class="btn-row" style="margin-top:10px"><button class="btn sec" type="button" data-ev="dec:back">Вернуть</button><button class="btn sec" type="button" data-ev="dec:no">Отклонить</button></div>':''}`;
+  }
+  function renderEvForm(){
+    const e=EVENTS.find(x=>x.id===+cur['ev-form'])||{type:'life',aud:'all',d:'2026-12-23',t:'17:00',e:'18:30',lim:0,h:0,pt:'',k:['viewer','member'],track:'',n:'',pl:'',txt:''};
+    const f=(l,k,x='')=>`<label class="field"><span>${l}</span><input class="input" data-f="${k}" value="${hx(e[k])}" ${x}></label>`, sel=(l,k,o)=>`<label class="field"><span>${l}</span><select class="input" data-f="${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${v===String(e[k])?'selected':''}>${t}</option>`).join('')}</select></label>`;
+    $('#evFormBody').innerHTML=`<div class="h1">${e.id?'Изменить мероприятие':'Новое мероприятие'}</div><p class="sub">${role==='uvr'?'Появится в календаре сразу.':e.st==='ok'?'После правки его снова проверит УВР.':'Перед публикацией его проверит УВР.'} ${src('site')}</p><div style="margin-top:16px">${f('Название','n','maxlength="100"')}<div class="two">${sel('Тип','type',EVT)}${sel('Для кого','aud',EVA)}</div>${f('Дата','d',`type="date" min="${TODAY}"`)}<div class="two">${f('Начало','t','type="time"')}${f('Окончание','e','type="time"')}</div>${f('Где','pl','maxlength="100"')}${f('Сколько мест, 0 – без ограничения','lim','type="number" min="0"')}
+      <label class="field"><span>Что будет</span><textarea class="input" data-f="txt">${hx(e.txt)}</textarea></label><div class="field"><span>Кого ждёте</span><div class="chips" style="margin:0">${Object.entries(EVR).slice(0,4).map(([k,l])=>`<button class="chip" type="button" aria-pressed="${e.k.includes(k)}" data-ev="kind:${k}">${l}</button>`).join('')}</div></div>${f('Часов волонтёру, 0 – волонтёры не нужны','h','type="number" min="0" max="24"')}${f('Партнёры, если есть','pt','maxlength="100"')}${sel('Учитывать на Добро.РФ','track',{'':'Нет',1:'Да: волонтёрам часы, остальным участие'})}<p class="err" id="evFErr" role="alert" hidden></p><button class="btn" type="button" data-ev="save" style="margin-top:10px">${role==='uvr'?'Опубликовать':'Отправить на проверку'}</button></div>`;
+  }
+  function renderMod(){
+    const w=EVENTS.filter(e=>e.st==='new'), b=EVENTS.filter(e=>e.st==='back'||e.st==='no');
+    $('#modBody').innerHTML=`<p class="sub">Предлагают студенты и сотрудники ${src('site')}</p><div style="margin-top:14px">${w.length?evGroup(w):'<div class="empty"><b>Всё проверено</b>Новые заявки появятся здесь</div>'}</div>${b.length?`<h2 class="h2">Вернули или отклонили</h2>${evGroup(b)}`:''}`;
+  }
+  function evClick(el){
+    const [a,v]=el.dataset.ev.split(':'), e=evOf();
+    if(a==='view'){ evF.v=v; renderEvents(); }
+    if(a==='type'){ evF.type=evF.type===v?'':v; renderEvents(); }
+    if(a==='day'){ evF.day=v; $('#evList').innerHTML=evList(); }
+    if(a==='go'){ const on=!e.go[role]; if(on) e.go[role]=1; else delete e.go[role]; e.cnt+=on?1:-1; log('Запись на мероприятие','Приложение передаёт запись на сайт вуза'); renderEvent(); toast(on?'Вы записаны':'Запись отменена'); }
+    if(a==='kind'){ el.setAttribute('aria-pressed', el.getAttribute('aria-pressed')!=='true'); }
+    if(a==='as'){ e.as=v; renderEvent(); }
+    if(a==='share'){ e.share=!e.share; renderEvent(); }
+    if(a==='hours'){ e.sent=1; log('Добро.РФ: часы участников','Уходит роль, а волонтёрам ещё и часы'); renderEvent(); toast(`Передано участие: ${e.ready}`); }
+    if(a==='came'){ e.go[role]=2; log('WebApp.openCodeReader(false)','Тот же сканер, что и на паре'); renderEvent(); toast('Организатор видит, что вы пришли'); }
+    if(a==='qr'){ const q=$('#evQr'); q.hidden=!q.hidden; if(!q.hidden) qr($('svg',q),615); }
+    if(a==='dec'){ const t=$('#evNote').value.trim(); if(v!=='ok'&&!t){ $('#evErr').hidden=false; $('#evNote').focus(); return; } e.st=v; e.note=v==='ok'?'':t; log('Решение по мероприятию','Заявка меняет статус на сайте, бот пишет автору'); back(); toast(v==='ok'?'Мероприятие в календаре':'Автор увидит комментарий'); }
+    if(a==='save'){
+      const o={}; $$('#evFormBody [data-f]').forEach(x=>o[x.dataset.f]=x.value.trim()); o.lim=Math.max(0,+o.lim||0); o.h=Math.min(24,Math.max(0,+o.h||0)); o.k=$$('#evFormBody .chip[aria-pressed="true"]').map(x=>x.dataset.ev.slice(5));
+      const bad=o.n.length<5?'Напишите название: хотя бы пять знаков.':!o.d||o.d+o.t<=TODAY+'17:49'?'Начало должно быть в будущем.':!o.t||!o.e||o.e<=o.t?'Окончание должно быть позже начала.':o.pl.length<2?'Укажите место.':o.txt.length<10?'Опишите мероприятие в двух словах.':!o.k.length&&!o.h?'Отметьте, кого ждёте.':'';
+      if(bad){ $('#evFErr').textContent=bad; $('#evFErr').hidden=false; return; }
+      let x=EVENTS.find(i=>i.id===+cur['ev-form']); if(!x){ x=mkEv(EVENTS.length+1,'','','','','','','',0,0,role==='uvr'?'Управление воспитательной работы':ME[role][0].split(' ').map((w,i)=>i?w[0]+'.':w).join(' '),'',{by:role}); EVENTS.push(x); }
+      Object.assign(x,o,{st:role==='uvr'?'ok':'new',note:''}); cur.event=x.id; log('Заявка на мероприятие','Уходит на сайт вуза, УВР получает сообщение'); go('event',{replace:true}); toast(role==='uvr'?'Мероприятие в календаре':'Заявка у УВР');
+    }
+  }
+  const JR=[];
+  const jNow=k=>{ const [d,i]=k.split('-'), l=(sched.teacher[d]||[])[i]; return l&&{k,l,day:+d,disc:DISC[discKey(l.n)],lec:l.k==='Лекция'}; };
+  const jMiss=()=>sched.teacher[15].map((_,i)=>jNow('15-'+i)).filter(x=>x.l.t<='17:49'&&!JR.some(r=>r.k===x.k)).reverse();
+  function pairJ(day,l,t){
+    const k=day+'-'+(t?(sched.teacher[day]||[]).findIndex(x=>x.t===l.t):-1), miss=t&&jMiss().some(x=>x.k===k), done=t&&(day<15||JR.some(r=>r.k===k));
+    $('#pairJournal').hidden=!miss; $('#pairJournal').dataset.jOpen=k; $('#pairJNote').hidden=!done; $('#pairJNote').textContent=day<15?'Пара в журнале нагрузки, запись утверждена.':'Пара в журнале нагрузки.';
+  }
+  function renderJournal(){
+    const m=jMiss(), row=(d,w,a,b)=>`<div class="cell"><span class="tx"><b>${d.n}</b><small>${w}, ${d.g.join(', ')}</small>${bar(a/b*100)}</span><span class="end">${a} из ${b} ч</span></div>`;
+    const rec=[...JR].reverse().map(r=>{ const x=jNow(r.k); return `<div class="cell"><span class="tx"><b>${x.l.n}</b><small>15 декабря, ${x.l.t}, ${x.l.r}, ${r.h} ч</small></span><span class="pill info">Внесено</span></div>`; }).join('')+sched.teacher[14].map(l=>`<div class="cell"><span class="tx"><b>${l.n}</b><small>14 декабря, ${l.t}, ${l.r}, 2 ч</small></span><span class="pill ok">Утверждено</span></div>`).join('');
+    $('#jBody').innerHTML=(m.length?`<h2 class="h2">Ещё не внесены</h2><div class="group attn">${m.map(x=>cell(`data-j-open="${x.k}"`,ic('clock'),x.l.n,`Сегодня, ${x.l.t}, ${x.l.k.toLowerCase()}`)).join('')}</div>`:'<div class="empty"><b>Все пары внесены</b>Новая появится здесь после начала занятия</div>')
+      +`<h2 class="h2">Строки нагрузки</h2><div class="group plain">${['cm','kk','mo'].map(k=>{ const d=DISC[k],[a,b,c,e]=d.load; return row(d,'Чтение лекций',a,b)+row(d,'Практические занятия',c,e); }).join('')}</div>${rec?`<h2 class="h2">Записи</h2><div class="group plain">${rec}</div>`:''}<p class="note">Утверждённую запись меняет только кафедра.</p>`;
+  }
+  function renderJAdd(){
+    const x=jNow(cur['j-add']||'15-1')||jNow('15-1'); cur['j-add']=x.k;
+    if(JR.some(r=>r.k===x.k)){ $('#jAddBody').innerHTML='<div class="empty"><b>Пара уже в журнале</b>Второй раз вносить не нужно</div><button class="btn sec" type="button" data-go="journal">Открыть журнал</button>'; return; }
+    const L=x.disc.load;
+    $('#jAddBody').innerHTML=`<div class="h1" style="font-size:22px">${x.l.n}</div><p class="sub">Из расписания, проверьте и подтвердите</p><dl class="kv"><dt>Когда</dt><dd>15 декабря, ${x.l.t}-${x.l.e}</dd><dt>Где</dt><dd>${x.l.r}</dd><dt>${x.l.who.length>1?'Поток':'Группа'}</dt><dd>${x.l.who.join('<br>')}</dd></dl>
+      <label class="field" style="margin-top:16px"><span>Вид работы</span><select class="input" id="jW"><option value="0" ${x.lec?'selected':''}>Чтение лекций</option><option value="2" ${x.lec?'':'selected'}>Проведение практических занятий</option></select></label><label class="field"><span>Академических часов</span><select class="input" id="jH">${[1,2,3,4].map(h=>`<option ${h===2?'selected':''}>${h}</option>`).join('')}</select></label>
+      <p class="note" id="jSum"></p><p class="err" id="jErr" role="alert" hidden>Получится больше плана. Проверьте вид работы и часы.</p><button class="btn" type="button" data-j-save style="margin-top:12px">Внести в журнал</button>`;
+    const sum=()=>{ const w=+$('#jW').value, n=L[w]+ +$('#jH').value; $('#jSum').textContent=`Станет ${n} из ${L[w+1]} ч`; $('#jErr').hidden=n<=L[w+1]; $('[data-j-save]').disabled=n>L[w+1]; };
+    $('#jW').onchange=$('#jH').onchange=sum; sum();
+  }
+  function saveJ(){
+    const x=jNow(cur['j-add']), h=+$('#jH').value; x.disc.load[+$('#jW').value]+=h; JR.push({k:x.k,h});
+    log('Журнал нагрузки: новая запись','Шлюз пишет в кабинет кафедры от имени преподавателя'); renderDiscLists(); back(); toast('Пара в журнале нагрузки');
   }
   function renderDToday(){
     const n=DAPPS.filter(a=>!a.st).length, o=SHEETS.filter(s=>s.c==='bad').length;
@@ -1734,7 +1906,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     const ms=mine(MSG).filter(m=>f==='all'||m.k===f), showT=!st&&(f==='all'||f==='edoc');
     const grp=v=>ts.filter(t=>t.v===v), block=(h,l)=>l.length?`<h2 class="h2">${h} ${src('edoc')}</h2><div class="group">${l.map(taskRow).join('')}</div>`:'';
     $('#inboxBody').innerHTML = `<div class="chips scroll-chips" role="group" aria-label="Фильтр входящих">${chips.map(([k,l])=>`<button class="chip" type="button" aria-pressed="${k===f}" data-inbox="${k}">${l}</button>`).join('')}</div>`
-      + (showT ? warn('edoc') : '') + (!['staff','dean'].includes(role)&&(f==='all'||f==='moodle') ? warn('moodle') : '')
+      + (showT ? warn('edoc') : '') + (!['staff','dean','uvr'].includes(role)&&(f==='all'||f==='moodle') ? warn('moodle') : '')
       + (showT ? (ts.length ? block('Исполнить',grp('Исполнить'))+block('Ознакомиться',grp('Ознакомиться')) : '<div class="empty"><b>Задач нет</b>Всё исполнено</div>') : '')
       + (f==='edoc' ? '' : `${showT?'<h2 class="h2">Сообщения</h2>':''}<div class="group">${ms.map(msgRow).join('')}</div>`)
       + (!st&&(f==='all'||f==='mail') ? '<p class="note">Письма-напоминания от 1С:Документооборота скрыты: они повторяют задачи.</p>' : '');
@@ -1769,14 +1941,14 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     if(next){ cur.task=next.id; show(); toast('Отмечено. Следующий документ'); } else { back(); toast(t.v==='Исполнить'?'Задача исполнена':'Все документы просмотрены'); }
   }
   function renderLinks(){
-    const mode = {market:'Открытый каталог, вход не нужен',lk:'Основной вход. Остальные сервисы узнают вас по нему',kaf:role==='student'?'Рабочие программы и формы сдачи':'Программы, ФОС, нагрузка. Правка – на сайте',moodle:role==='student'?'Материалы, задания, сроки':'Материалы и проверка работ',smail:'Чтение и ответы',mail:'Чтение и ответы',edoc:'Просмотр и исполнение задач',pbi:'Отчёты открываются отдельно',max:'Чаты групп и сообщения бота'};
-    const ext = {pbi:1};
-    $('#linksBody').innerHTML = `<p class="sub">Вход один раз. Пароли от каждого сервиса вводить не нужно.</p><div class="group plain" style="margin-top:14px">${linkKeys().map(k=>`<div class="cell"><span class="tx"><b>${SRC[k].f}</b><small>${mode[k]}</small></span><span class="pill ${down===k?'warn':ext[k]?'mute':'ok'}">${down===k?'Не отвечает':ext[k]?'Ссылкой':'Подключено'}</span></div>`).join('')}</div><p class="note">Если сервис временно недоступен, приложение покажет последние загруженные данные и время обновления.</p>`;
+    const mode = {market:'Открытый каталог, вход не нужен',lk:'Основной вход. Остальные сервисы узнают вас по нему',kaf:role==='student'?'Рабочие программы и формы сдачи':'Программы, ФОС, нагрузка. Правка – на сайте',moodle:role==='student'?'Материалы, задания, сроки':'Материалы и проверка работ',smail:'Чтение и ответы',mail:'Чтение и ответы',edoc:'Просмотр и исполнение задач',pbi:'Отчёты открываются отдельно',site:'Календарь событий и заявки',dobro:'Участие и волонтёрские часы, доступ ещё нужно получить',max:'Чаты групп и сообщения бота'};
+    const ext = {pbi:1}, plan = {dobro:1};
+    $('#linksBody').innerHTML = `<p class="sub">Вход один раз. Пароли от каждого сервиса вводить не нужно.</p><div class="group plain" style="margin-top:14px">${linkKeys().map(k=>`<div class="cell"><span class="tx"><b>${SRC[k].f}</b><small>${mode[k]}</small></span><span class="pill ${down===k?'warn':ext[k]||plan[k]?'mute':'ok'}">${down===k?'Не отвечает':plan[k]?'В планах':ext[k]?'Ссылкой':'Подключено'}</span></div>`).join('')}</div><p class="note">Если сервис временно недоступен, приложение покажет последние загруженные данные и время обновления.</p>`;
   }
   function renderFeed(){
     const rows = [...openTasks().filter(t=>t.v==='Исполнить').slice(0,1).map(taskRow), ...mine(MSG).slice(0,role==='student'?3:2).map(msgRow)].join('');
     const el = $(`[data-feed="${role}"]`); if(el) el.innerHTML = rows;
-    syncReminders(); if(role==='dean') renderDToday();
+    syncReminders(); syncLife(); if(role==='dean') renderDToday();
     if(role==='staff') $('#sTodayBody').innerHTML = `<div class="row-between"><h2 class="h2">Задачи ${src('edoc')}</h2><button class="link" type="button" data-inbox="edoc">Все</button></div>${warn('edoc')}
       <div class="group">${openTasks().map(taskRow).join('')||'<div class="empty"><b>Задач нет</b>Всё исполнено</div>'}</div>
       <div class="row-between"><h2 class="h2">Почта ${src('mail')}</h2><button class="link" type="button" data-inbox="mail">Все</button></div><div class="group">${mine(MSG).filter(m=>m.k==='mail').map(msgRow).join('')}</div>
@@ -1818,7 +1990,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   qr($('#qrTeacherCard'), 2105);
 
   let role = 'student';
-  const roots = {student:'today', teacher:'t-today', staff:'s-today', dean:'d-today'};
+  const roots = {student:'today', teacher:'t-today', staff:'s-today', dean:'d-today', uvr:'u-mod'};
   const IC = {
     today:[['M4 10.2 12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z',1]],
     sched:[['M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5z',1],['M3.5 10h17M8 3.5v4M16 3.5v4M7.5 14h3M13.5 14h3M7.5 17h3']],
@@ -1832,7 +2004,8 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   const tabs = {
     student:[['today','Сегодня',IC.today],['schedule','Расписание',IC.sched],['study','Учёба',IC.study],['inbox','Входящие',IC.inbox],['services','Сервисы',IC.serv]],
     teacher:[['t-today','Сегодня',IC.today],['t-schedule','Расписание',IC.sched],['t-groups','Учёба',IC.study],['inbox','Входящие',IC.inbox],['t-services','Сервисы',IC.serv]],
-    dean:[['d-today','Сегодня',IC.today],['d-office','Деканат',IC.dept],['inbox','Входящие',IC.inbox],['t-services','Сервисы',IC.serv]],
+    dean:[['d-today','Сегодня',IC.today],['d-office','Деканат / ОКР',IC.dept],['inbox','Входящие',IC.inbox],['t-services','Сервисы',IC.serv]],
+    uvr:[['u-mod','Проверка',IC.study],['events','События',IC.sched],['inbox','Входящие',IC.inbox],['t-services','Сервисы',IC.serv]],
     staff:[['s-today','Сегодня',IC.today],['s-dept','Кафедра',IC.dept],['inbox','Входящие',IC.inbox],['t-services','Сервисы',IC.serv]]};
   let stack = ['welcome'];
   const timers = [];
@@ -1841,7 +2014,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     $('#tabbar').innerHTML = tabs[role].map(([id,l,d])=>`<button type="button" data-tabgo="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d.map(([p,f])=>`<path d="${p}"${f?' class="f"':''}/>`).join('')}</svg>${l}${id==='inbox'&&unread()?`<span class="badge" aria-label="Новых: ${unread()}">${unread()}</span>`:''}</button>`).join('');
   }
   function renderJump(){
-    $('#jump').innerHTML = $$(`.screen[data-role-only~="${role}"]`).sort((a,b)=>{ const p={staff:'s-',dean:'d-'}[role]; return p ? b.dataset.screen.startsWith(p)-a.dataset.screen.startsWith(p) : 0; }).map(s=>`<button type="button" data-jump="${s.dataset.screen}">${s.dataset.title}</button>`).join('');
+    $('#jump').innerHTML = $$(`.screen[data-role-only~="${role}"]`).sort((a,b)=>{ const p={staff:'s-',dean:'d-',uvr:'u-'}[role]; return p ? b.dataset.screen.startsWith(p)-a.dataset.screen.startsWith(p) : 0; }).map(s=>`<button type="button" data-jump="${s.dataset.screen}">${s.dataset.title}</button>`).join('');
   }
   function show(){
     const id = stack[stack.length-1];
@@ -1851,7 +2024,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     scr.style.animation='none'; scr.offsetHeight; scr.style.animation='';
     app.scrollTop = 0;
     $('#tabbar').hidden = scr.hasAttribute('data-notabs');
-    $$('#tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tabgo===(scr.dataset.tab || (role==='student'?'services':'t-services')) ? 'page':'false'));
+    $$('#tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tabgo===(scr.dataset.tab || (role==='uvr'?'events':role==='student'?'services':'t-services')) ? 'page':'false'));
     const back = stack.length > 1;
     const lb = $('#mbLeft');
     lb.innerHTML = back
@@ -1877,7 +2050,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
   function back(){ if(stack.length>1){ stack.pop(); show(); setBackVisible(stack.length>1);} else if(stack[0]==='bot'){ toast('Здесь откроется список чатов MAX'); } else { log('Закрытие мини-приложения','Человек возвращается в чат с ботом'); stack=['bot']; show(); } }
 
   const hooks = {
-    disc:renderDisc, tDisc:renderTDisc, inbox:renderInbox, mail:renderMail, task:renderTask, links:renderLinks, jobs:renderJobs, job:renderJob, bot:renderBot, office:renderOffice, dApp:renderDApp, sToday(){},
+    disc:renderDisc, tDisc:renderTDisc, inbox:renderInbox, mail:renderMail, task:renderTask, links:renderLinks, jobs:renderJobs, job:renderJob, bot:renderBot, office:renderOffice, dApp:renderDApp, sToday(){}, events:renderEvents, event:renderEvent, evForm:renderEvForm, uMod:renderMod, journal:renderJournal, jAdd:renderJAdd,
     brightOn(){ log('WebApp.requestScreenMaxBrightness()','Максимальная яркость на 30 секунд'); },
     closingOn(){ log('WebApp.enableClosingConfirmation()','MAX спросит подтверждение при закрытии'); },
     scanStart(){
@@ -1917,7 +2090,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
       const same = y => y.t===l.t && y.n===l.n && JSON.stringify(y.who)===JSON.stringify(l.who);
       const d = days.find(x => x.n===dn) || days.find(x => (sched[role][x.n]||[]).some(same)) || days[1];
       $('#pairKind').textContent = l.k; $('#pairTitle').textContent = l.n;
-      $('#pairWhen').textContent = `${d.full}, ${l.t}–${l.e}`;
+      $('#pairWhen').textContent = `${d.full}, ${l.t}-${l.e}`;
       $('#pairBuilding').textContent = B14;
       const t = role==='teacher', gs = Array.isArray(l.who) ? l.who : [];
       const form = g => ({'00':'очная','20':'заочная'})[g.slice(-2)] || '';
@@ -1926,7 +2099,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
       $('#pairGroupLabel').hidden = $('#pairGroup').hidden = true;
       $('#pairTeacherBox').hidden = $('#pairAttend').hidden = !t;
       $('#pairMulti').hidden = gs.length < 2;
-      pairHub(l);
+      pairHub(l); pairJ(d.n,l,t);
     }
     if(openSheet) openSheet.classList.remove('on');
     openSheet = $('#sheet-'+id); openSheet.scrollTop = 0; openSheet.classList.add('on'); $('#veil').classList.add('on');
@@ -1962,6 +2135,9 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     if(el.dataset.office){ cur.office=el.dataset.office; stack=['d-office']; show(); setBackVisible(false); return; }
     if(el.dataset.jobf){ const [k,v]=el.dataset.jobf.split(':'); if(k==='my') jobF.my=!jobF.my; else jobF.e=jobF.e===v?'':v; renderJobs(); return; }
     if(el.dataset.jobc !== undefined){ $('#jobC').innerHTML='<div class="group plain"><div class="cell"><span class="tx"><small>Контактное лицо</small><b>Отдел персонала</b></span></div><div class="cell"><span class="tx"><small>Телефон</small><b>+7 (000) 000-00-00</b></span></div><div class="cell"><span class="tx"><small>Почта</small><b>hr@example.ru</b></span></div></div>'; return; }
+    if(el.dataset.ev){ evClick(el); return; }
+    if(el.dataset.jOpen){ closeSheet(); cur['j-add']=el.dataset.jOpen; go('j-add',{replace:stack[stack.length-1]==='t-attend'}); return; }
+    if(el.dataset.jSave!==undefined){ saveJ(); return; }
     if(el.dataset.decide){ decide(el.dataset.decide); return; }
     if(el.dataset.remind){ const s=SHEETS[+el.dataset.remind]; if(!s.sent){ s.sent=1; log('MAX Bot API: сообщение','Бот напоминает преподавателю о ведомости'); toast('Напоминание отправлено'); renderOffice(); } return; }
     if(el.dataset.saveGrades !== undefined){ saveGrades(); return; }
@@ -1992,7 +2168,7 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     if(el.dataset.confirmGrade){
       const yes = el.dataset.confirmGrade==='yes';
       if(yes){ grades[gradeIdx].ok = true; renderGrades(); log("HapticFeedback.notificationOccurred('success')",'Оценка подтверждена'); toast('Оценка подтверждена'); }
-      else { log("HapticFeedback.impactOccurred('medium')",'Открыто поле комментария'); toast('Комментарий уйдёт в деканат'); }
+      else { log("HapticFeedback.impactOccurred('medium')",'Открыто поле комментария'); toast('Комментарий уйдёт в деканат / ОКР'); }
       closeSheet(); return;
     }
 
@@ -2025,10 +2201,10 @@ textarea.input{height:88px;padding:12px 14px;resize:none}
     cur.filter='all'; cur.mail=cur.task=null; applyRole();
     renderTabs(); renderJump();
     stack = [roots[r]]; show(); lastBack=null; setBackVisible(false);
-    log(`initDataUnsafe.user → роль «${{student:'студент',teacher:'преподаватель',staff:'сотрудник кафедры',dean:'сотрудник деканата'}[r]}»`, 'Роль определяет сервер по привязанной учётной записи');
+    log(`initDataUnsafe.user → роль «${{student:'студент',teacher:'преподаватель',staff:'сотрудник кафедры',dean:'сотрудник деканата / ОКР',uvr:'сотрудник УВР'}[r]}»`, 'Роль определяет сервер по привязанной учётной записи');
   }
   function applyRole(){
-    const [name,io,ini,post,job,mail] = ME[role], unit = role==='dean' ? 'Деканат' : 'Кафедра журналистики и интегрированных коммуникаций', v={name,io,ini,post,job,mail,unit};
+    const [name,io,ini,post,job,mail] = ME[role], unit = role==='dean' ? 'Деканат / ОКР' : role==='uvr' ? 'Управление воспитательной работы' : 'Кафедра журналистики и интегрированных коммуникаций', v={name,io,ini,post,job,mail,unit};
     $$('[data-me]').forEach(e=>e.textContent = v[e.dataset.me] || '');
     $$('[data-for]').forEach(e=>e.hidden = !e.dataset.for.split(' ').includes(role));
   }

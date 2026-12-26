@@ -1,7 +1,9 @@
 <?php
 class Demo
 {
-    const ROLES = ['student', 'staff', 'dean'];
+    const ROLES = ['student', 'staff', 'dean', 'uvr'];
+    const TEACHER = 'Берёзина Ольга Павловна';
+    const PEOPLE = ['staff' => self::TEACHER, 'dean' => 'Рябинин Глеб Андреевич', 'uvr' => 'Ветлугина Софья Викторовна'];
     const GROUP = 'РСОм-2201-04-00';
     const QR_STEP = 15;
     const QR_GRACE = 2;
@@ -38,6 +40,19 @@ class Demo
         'split' => ['Рассрочка платежа', 'На сколько частей и почему', 'Для обучающихся по договору'],
     ];
 
+    const LOAD = [
+        'l0' => ['Чтение лекций', 0, 10, 16],
+        'p0' => ['Проведение практических занятий', 0, 18, 32],
+        'k0' => ['Проведение консультаций', 0, 0, 4],
+        'l1' => ['Чтение лекций', 1, 8, 16],
+        'p1' => ['Проведение практических занятий', 1, 10, 16],
+    ];
+
+    const EV_TYPES = ['culture' => 'Культура', 'sport' => 'Спорт', 'science' => 'Наука', 'career' => 'Карьера',
+        'volunteer' => 'Волонтёрство', 'life' => 'Жизнь вуза'];
+    const EV_ROLES = ['viewer' => 'Зритель', 'member' => 'Участник', 'speaker' => 'Спикер', 'expert' => 'Эксперт', 'helper' => 'Волонтёр'];
+    const EV_AUD = ['all' => 'Для всех', 'students' => 'Для студентов', 'staff' => 'Для сотрудников'];
+
     private $store;
     private $ws;
     private $role;
@@ -52,13 +67,13 @@ class Demo
         $this->role = $who['role'];
         $this->sid = (int)$who['sid'];
         $this->now = $now ?: time();
-        $this->state = $store->read($this->ws);
+        $this->state = self::upgrade($store->read($this->ws), $this->now);
     }
 
     public static function fresh($now = null)
     {
         $now = $now ?: time();
-        return [
+        return self::upgrade([
             'anchor' => ['date' => self::d($now), 'slot' => self::slotNow($now)],
             'seq' => 10, 'guests' => 0, 'att' => [], 'confirm' => [], 'seen' => [],
             'apps' => [['id' => 1, 'type' => 'retake', 'sid' => 1, 'text' => 'Управление брендом. В день пересдачи был на больничном, справку принёс в деканат.',
@@ -68,8 +83,68 @@ class Demo
                 ['id' => 2, 'to' => 'group', 'title' => 'Консультация перед сессией', 'text' => 'Консультация по маркетинговым исследованиям пройдёт в аудитории 14-210. Время уточните у преподавателя.', 'go' => '', 'at' => $now - 90000],
                 ['id' => 3, 'to' => 'staff', 'title' => 'Новая работа на проверку', 'text' => 'Белов К. сдал задание «Разбор коммуникационной кампании».', 'go' => 'work', 'at' => $now - 7200],
                 ['id' => 4, 'to' => 'dean', 'title' => 'Новое заявление', 'text' => 'Белов К., перенос сроков пересдачи.', 'go' => 'office', 'at' => $now - 86400],
+                ['id' => 5, 'to' => 'uvr', 'title' => 'Мероприятие на проверку', 'text' => 'Белов К., «Вечер настольных игр».', 'go' => 'moderation', 'at' => $now - 5400],
             ],
+        ], $now);
+    }
+
+    private static function upgrade(array $d, $now)
+    {
+        if (!isset($d['journal'])) {
+            $d['journal'] = self::journalSeed($now);
+        }
+        if (!isset($d['ev'])) {
+            $d['ev'] = self::eventSeed($now);
+            $d['bad'] = [];
+        }
+        return $d;
+    }
+
+    private static function journalSeed($now)
+    {
+        $day = new DateTime(self::d($now), new DateTimeZone('UTC'));
+        $today = $day->format('Y-m-d');
+        $week = (int)$day->format('W');
+        $day->modify('-' . ((int)$day->format('N') - 1 + 7) . ' days');
+        $out = [];
+        while ($day->format('Y-m-d') < $today) {
+            foreach (self::WEEK[(int)$day->format('N')] as $p) {
+                if (self::SUBJECTS[$p[1]][1] === self::TEACHER) {
+                    $out[] = ['id' => count($out) + 1, 'key' => $day->format('Y-m-d') . '_' . $p[0], 'row' => self::loadRow($p[1], $p[2]),
+                        'hours' => 2, 'room' => self::SUBJECTS[$p[1]][2], 'locked' => (int)$day->format('W') !== $week, 'at' => $now - 86400];
+                }
+            }
+            $day->modify('+1 day');
+        }
+        array_pop($out);
+        return $out;
+    }
+
+    private static function loadRow($subject, $kind)
+    {
+        return ($kind === 'Лекция' ? 'l' : 'p') . $subject;
+    }
+
+    private static function eventSeed($now)
+    {
+        $e = function ($days, $from, $to, $type, $aud, $title, $place, $text, $limit, $base, $org, $more = []) use ($now) {
+            return $more + ['title' => $title, 'type' => $type, 'aud' => $aud, 'date' => self::d($now + $days * 86400), 'start' => $from, 'end' => $to,
+                'place' => $place, 'text' => $text, 'limit' => $limit, 'base' => $base, 'org' => $org, 'author' => 'uvr', 'status' => 'ok', 'comment' => '',
+                'going' => [], 'att' => null, 'at' => $now - 86400 * 3];
+        };
+        $list = [
+            $e(9, '09:00', '21:00', 'life', 'all', 'Обмен книгами в холле', 'Холл корпуса 14', 'Принесите книгу, которую прочитали, и заберите другую. Полка стоит весь день.', 0, 31, 'Библиотека'),
+            $e(1, '17:30', '19:00', 'career', 'students', 'Как говорить на камеру', 'Ауд. 14-319', 'Практикум для тех, кому неловко в кадре. Возьмите телефон и наушники.', 25, 18, 'Кафедра журналистики и интегрированных коммуникаций', ['kinds' => ['member', 'expert']]),
+            $e(2, '18:00', '20:30', 'culture', 'all', 'Концерт студенческого клуба', 'Актовый зал', 'Выступают студенческие коллективы. Вход свободный, места в зале не закреплены.', 300, 142, 'Студенческий клуб', ['hours' => 4, 'track' => true, 'kinds' => ['viewer', 'member'], 'partners' => 'Киноклуб']),
+            $e(4, '15:45', '17:15', 'science', 'students', 'Разбор конкурсных заявок', 'Ауд. 14-305', 'Покажем три заявки на конкурс студенческих проектов и разберём, что в них сработало.', 30, 12, 'Отдел студенческой науки'),
+            $e(5, '12:00', '13:00', 'life', 'staff', 'Чай с новыми сотрудниками', 'Комната 1-108', 'Знакомимся с теми, кто пришёл в этом семестре. Никаких презентаций.', 20, 9, 'Управление персонала'),
+            $e(7, '16:00', '19:00', 'sport', 'all', 'Турнир по настольному теннису', 'Спортзал № 2', 'Студенты и преподаватели играют в одной сетке. Ракетки дадим.', 32, 27, 'Спортивный клуб', ['track' => true]),
+            $e(0, '09:00', '21:00', 'volunteer', 'all', 'Сбор вещей для приюта', 'Холл корпуса 1', 'Нужны корм, пледы и миски. Приходите разбирать в любое время, смена длится три часа.', 0, 16, 'Волонтёрский центр', ['hours' => 3, 'track' => true, 'kinds' => ['member']]),
+            $e(13, '18:00', '20:00', 'culture', 'all', 'Кино после пар', 'Ауд. 1-226', 'Короткий метр студентов и разговор с авторами.', 60, 24, 'Киноклуб', ['kinds' => ['viewer', 'speaker']]),
+            $e(6, '17:20', '19:00', 'culture', 'students', 'Вечер настольных игр', 'Ауд. 14-210', 'Принесём пять игр, объясним правила. Приходите командой или по одному.', 24, 0, 'Белов К., РСОм-2201-04-00',
+                ['author' => 's1', 'status' => 'new', 'at' => $now - 5400]),
         ];
+        return array_combine(range(1, count($list)), $list);
     }
 
     public static function joinAsGuest(Store $store, $ws)
@@ -85,6 +160,11 @@ class Demo
     public static function studentName($sid)
     {
         return isset(self::STUDENTS[$sid]) ? self::STUDENTS[$sid] : 'Гость ' . ($sid - count(self::STUDENTS) + 1);
+    }
+
+    private static function who($me)
+    {
+        return isset(self::PEOPLE[$me]) ? self::PEOPLE[$me] : self::studentName((int)substr($me, 1));
     }
 
     private static function short($fio)
@@ -190,7 +270,10 @@ class Demo
             return $base + ['fio' => self::SUBJECTS[0][1], 'position' => 'Доцент', 'department' => 'Кафедра журналистики и интегрированных коммуникаций', 'company' => 'ВятГУ', 'email' => 'op_berezina@example.ru'];
         }
         if ($this->role === 'dean') {
-            return $base + ['fio' => 'Рябинин Глеб Андреевич', 'position' => 'Специалист деканата', 'department' => 'Деканат', 'company' => 'ВятГУ', 'email' => 'ga_ryabinin@example.ru'];
+            return $base + ['fio' => 'Рябинин Глеб Андреевич', 'position' => 'Специалист деканата / ОКР', 'department' => 'Деканат / ОКР', 'company' => 'ВятГУ', 'email' => 'ga_ryabinin@example.ru'];
+        }
+        if ($this->role === 'uvr') {
+            return $base + ['fio' => self::PEOPLE['uvr'], 'position' => 'Специалист', 'department' => 'Управление воспитательной работы', 'company' => 'ВятГУ', 'email' => 'sv_vetlugina@example.ru'];
         }
         return $base + ['fio' => self::studentName($this->sid), 'studentCard' => '000000', 'form' => 'Очная', 'course' => '2', 'level' => 'Магистр',
             'group' => self::GROUP, 'groupFull' => self::GROUP, 'dirCode' => '42.04.01', 'dirName' => 'Реклама и связи с общественностью', 'email' => 'student@example.ru'];
@@ -283,7 +366,7 @@ class Demo
         foreach (self::APP_TYPES as $k => $t) {
             $out['types'][] = ['id' => $k, 'title' => $t[0], 'ask' => $t[1], 'about' => $t[2]];
         }
-        if ($this->role !== 'staff') {
+        if ($this->role === 'student' || $this->role === 'dean') {
             foreach (array_reverse($d['apps']) as $a) {
                 if ($this->role === 'dean' || $a['sid'] === $this->sid) {
                     $out['apps'][] = ['title' => self::APP_TYPES[$a['type']][0], 'fio' => self::studentName($a['sid']), 'group' => self::GROUP,
@@ -291,7 +374,7 @@ class Demo
                 }
             }
         }
-        if ($this->role !== 'dean') {
+        if ($this->role === 'student' || $this->role === 'staff') {
             foreach ($this->tasks() as $id => $t) {
                 $w = $d['work'][$id];
                 if ($this->role === 'student') {
@@ -314,12 +397,359 @@ class Demo
             }
             $out['marked'] = (object)$out['marked'];
         }
+        if ($this->role === 'staff') {
+            $out['journal'] = $this->journal();
+        }
+        return $out + ['evTypes' => self::EV_TYPES, 'evAud' => self::EV_AUD, 'evRoles' => self::EV_ROLES, 'events' => $this->calendar()];
+    }
+
+    private function journal()
+    {
+        $rows = [];
+        foreach (self::LOAD as $id => $l) {
+            $rows[$id] = ['id' => $id, 'work' => $l[0], 'subject' => self::SUBJECTS[$l[1]][0], 'group' => self::GROUP, 'done' => $l[2], 'total' => $l[3]];
+        }
+        $entries = [];
+        $keys = [];
+        foreach ($this->state['journal'] as $e) {
+            list($date, $num) = explode('_', $e['key']);
+            $rows[$e['row']]['done'] += $e['hours'];
+            $keys[$e['key']] = true;
+            $entries[] = $e + ['date' => $date, 'start' => self::SLOTS[(int)$num][0], 'work' => $rows[$e['row']]['work'], 'subject' => $rows[$e['row']]['subject']];
+        }
+        usort($entries, function ($a, $b) { return strcmp($b['date'] . $b['start'], $a['date'] . $a['start']); });
+        $missing = [];
+        foreach ($this->pairs() as $key => $p) {
+            if (!isset($keys[$key]) && self::ts($p['date'], $p['start']) <= $this->now) {
+                $missing[] = $p;
+            }
+        }
+        return ['rows' => array_values($rows), 'entries' => $entries, 'missing' => array_reverse($missing)];
+    }
+
+    private function pairs()
+    {
+        $out = [];
+        foreach ($this->schedule() as $day) {
+            foreach ($day['items'] as $it) {
+                $key = $day['date'] . '_' . $it['num'];
+                $i = array_search($it['subject'], array_column(self::SUBJECTS, 0), true);
+                $out[$key] = ['key' => $key, 'date' => $day['date'], 'start' => $it['start'], 'end' => $it['end'], 'subject' => $it['subject'],
+                    'kind' => $it['kind'], 'room' => $it['room'], 'row' => self::loadRow($i, $it['kind'])];
+            }
+        }
         return $out;
+    }
+
+    private static function ts($date, $time)
+    {
+        return (new DateTime($date . ' ' . $time, new DateTimeZone('Europe/Moscow')))->getTimestamp();
+    }
+
+    private function journalAdd(array $in)
+    {
+        $key = isset($in['key']) && is_string($in['key']) ? $in['key'] : '';
+        $row = isset($in['row']) && is_string($in['row']) ? $in['row'] : '';
+        $hours = isset($in['hours']) ? (int)$in['hours'] : 0;
+        $pairs = $this->pairs();
+        if (!isset($pairs[$key])) {
+            throw new DemoRefused('Такой пары в расписании нет.');
+        }
+        $p = $pairs[$key];
+        if (self::ts($p['date'], $p['start']) > $this->now) {
+            throw new DemoRefused('Пара ещё не началась. Внести её можно после начала.');
+        }
+        if (!isset(self::LOAD[$row]) || self::SUBJECTS[self::LOAD[$row][1]][0] !== $p['subject']) {
+            throw new DemoRefused('Выберите строку нагрузки по этому предмету.');
+        }
+        if ($hours < 1 || $hours > 4) {
+            throw new DemoRefused('Укажите от 1 до 4 часов.');
+        }
+        $now = $this->now;
+        $this->change(function (&$d) use ($key, $row, $hours, $p, $now) {
+            $done = self::LOAD[$row][2];
+            $id = 0;
+            foreach ($d['journal'] as $e) {
+                if ($e['key'] === $key) {
+                    throw new DemoRefused('Эта пара уже есть в журнале.');
+                }
+                $done += $e['row'] === $row ? $e['hours'] : 0;
+                $id = max($id, $e['id']);
+            }
+            if ($done + $hours > self::LOAD[$row][3]) {
+                throw new DemoRefused('Получится больше плана: проведено ' . $done . ' из ' . self::LOAD[$row][3] . ' ч.');
+            }
+            $d['journal'][] = ['id' => $id + 1, 'key' => $key, 'row' => $row, 'hours' => $hours, 'room' => $p['room'], 'locked' => false, 'at' => $now];
+        });
+    }
+
+    private function mayManage(array $e)
+    {
+        return $this->role === 'uvr' || $e['author'] === $this->me();
+    }
+
+    private function fits($aud)
+    {
+        return $aud === 'all' || ($aud === 'students') === ($this->role === 'student');
+    }
+
+    private function calendar()
+    {
+        $me = $this->me();
+        $out = [];
+        foreach ($this->state['ev'] as $id => $e) {
+            $own = $e['author'] === $me;
+            if (!$own && $this->role !== 'uvr' && ($e['status'] !== 'ok' || ($this->role === 'student' && $e['aud'] === 'staff'))) {
+                continue;
+            }
+            $manage = $this->mayManage($e);
+            $out[] = ['id' => (int)$id, 'title' => $e['title'], 'type' => $e['type'], 'aud' => $e['aud'], 'date' => $e['date'], 'start' => $e['start'], 'end' => $e['end'],
+                'place' => $e['place'], 'text' => $e['text'], 'limit' => $e['limit'], 'org' => $e['org'], 'status' => $e['status'],
+                'comment' => $manage ? $e['comment'] : '', 'count' => $e['base'] + count($e['going']), 'my' => isset($e['going'][$me]), 'own' => $own,
+                'hours' => isset($e['hours']) ? $e['hours'] : 0, 'dobro' => isset($e['dobro']) ? $e['dobro'] : '', 'share' => isset($e['share'][$me]),
+                'track' => !empty($e['track']), 'kinds' => self::kinds($e), 'partners' => isset($e['partners']) ? $e['partners'] : '', 'as' => self::roleAt($e, $me), 'sent' => isset($e['sent'][$me]) ? $e['sent'][$me] : null, 'ready' => $manage ? count(self::toSend($e)) : 0, 'given' => $manage && isset($e['sent']) ? count($e['sent']) : 0, 'manage' => $manage,
+                'can' => $this->fits($e['aud']), 'past' => self::ts($e['date'], $e['end']) <= $this->now,
+                'marked' => isset($e['att']['marks'][$me]) ? self::d($e['att']['marks'][$me]['at'], 'H:i') : null, 'when' => self::d($e['at'], 'd.m, H:i')];
+        }
+        usort($out, function ($a, $b) { return strcmp($a['date'] . $a['start'], $b['date'] . $b['start']) ?: $a['id'] - $b['id']; });
+        return $out;
+    }
+
+    private static function roleAt(array $e, $who)
+    {
+        return isset($e['as'][$who]) ? $e['as'][$who] : 'member';
+    }
+
+    private static function kinds(array $e)
+    {
+        return array_merge(isset($e['kinds']) ? $e['kinds'] : ['member', 'viewer'], empty($e['hours']) ? [] : ['helper']);
+    }
+
+    private static function toSend(array $e)
+    {
+        if (empty($e['track']) || empty($e['att']['marks']) || empty($e['share'])) {
+            return [];
+        }
+        return array_keys(array_diff_key(array_intersect_key($e['att']['marks'], $e['share']), isset($e['sent']) ? $e['sent'] : []));
+    }
+
+    private function eventShare(array $in)
+    {
+        $id = isset($in['id']) ? (int)$in['id'] : 0;
+        $on = !empty($in['on']);
+        $me = $this->me();
+        $now = $this->now;
+        $this->change(function (&$d) use ($id, $on, $me, $now) {
+            if (!isset($d['ev'][$id]) || empty($d['ev'][$id]['track']) || (!isset($d['ev'][$id]['going'][$me]) && !isset($d['ev'][$id]['att']['marks'][$me]))) {
+                throw new DemoRefused('Сначала запишитесь на мероприятие, которое учитывается на Добро.РФ.');
+            }
+            if (isset($d['ev'][$id]['sent'][$me])) {
+                throw new DemoRefused('Участие уже передано.');
+            }
+            if ($on) {
+                $d['ev'][$id]['share'][$me] = $now;
+            } else {
+                unset($d['ev'][$id]['share'][$me]);
+            }
+        });
+    }
+
+    private function eventHours(array $in)
+    {
+        $id = isset($in['id']) ? (int)$in['id'] : 0;
+        $now = $this->now;
+        if (!isset($this->state['ev'][$id]) || !$this->mayManage($this->state['ev'][$id])) {
+            throw new DemoRefused('Участие передаёт организатор.');
+        }
+        return $this->change(function (&$d) use ($id, $now) {
+            $e = &$d['ev'][$id];
+            $who = self::toSend($e);
+            if (!$who) {
+                throw new DemoRefused('Передавать пока нечего: нужны отметка и согласие участника.');
+            }
+            foreach ($who as $w) {
+                $role = self::roleAt($e, $w);
+                $hours = $role === 'helper' && !empty($e['hours']) ? $e['hours'] : 0;
+                $e['sent'][$w] = ['role' => $role, 'hours' => $hours];
+                self::event($d, $w, 'Участие передано в Добро.РФ', '«' . $e['title'] . '»: ' . mb_strtolower(self::EV_ROLES[$role]) . ($hours ? ', ' . $hours . ' ч' : '') . '.', 'events', $now);
+            }
+            return count($who);
+        });
+    }
+
+    private static function line($v, $min, $what)
+    {
+        $s = is_string($v) ? trim(preg_replace('/\s+/u', ' ', mb_substr($v, 0, 100))) : '';
+        if (mb_strlen($s) < $min) {
+            throw new DemoRefused($what);
+        }
+        return $s;
+    }
+
+    private function eventSave(array $in)
+    {
+        $get = function ($k) use ($in) { return isset($in[$k]) ? $in[$k] : null; };
+        $e = ['title' => self::line($get('title'), 5, 'Напишите название: хотя бы пять знаков.')];
+        $e['type'] = is_string($get('type')) && isset(self::EV_TYPES[$in['type']]) ? $in['type'] : null;
+        $e['aud'] = is_string($get('aud')) && isset(self::EV_AUD[$in['aud']]) ? $in['aud'] : null;
+        if (!$e['type'] || !$e['aud']) {
+            throw new DemoRefused('Выберите тип и для кого мероприятие.');
+        }
+        $date = is_string($get('date')) ? $in['date'] : '';
+        $time = '/^([01]\d|2[0-3]):[0-5]\d$/';
+        if (!preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $date, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+            throw new DemoRefused('Укажите дату.');
+        }
+        foreach (['start', 'end'] as $k) {
+            if (!is_string($get($k)) || !preg_match($time, $in[$k])) {
+                throw new DemoRefused('Укажите время начала и окончания.');
+            }
+            $e[$k] = $in[$k];
+        }
+        if ($e['end'] <= $e['start']) {
+            throw new DemoRefused('Окончание должно быть позже начала.');
+        }
+        $start = self::ts($date, $e['start']);
+        if ($start <= $this->now || $start > $this->now + 366 * 86400) {
+            throw new DemoRefused('Начало должно быть в будущем, не дальше года.');
+        }
+        $e['date'] = $date;
+        $e['place'] = self::line($get('place'), 2, 'Укажите место.');
+        $e['limit'] = max(0, min(5000, (int)(is_scalar($get('limit')) ? $in['limit'] : 0)));
+        $e['text'] = self::text($get('text'), 10, 'Опишите мероприятие в двух словах: что будет и что взять с собой.');
+        $e['hours'] = max(0, min(24, (int)(is_scalar($get('hours')) ? $in['hours'] : 0)));
+        $e['dobro'] = is_string($get('dobro')) ? trim($in['dobro']) : '';
+        if ($e['dobro'] !== '' && (strlen($e['dobro']) > 300 || !preg_match('~^https://(www\.)?dobro\.ru/[^\s"\'<>]*$~D', $e['dobro']))) {
+            throw new DemoRefused('Ссылка должна начинаться с https://dobro.ru/');
+        }
+        $kinds = is_array($get('kinds')) ? $in['kinds'] : [];
+        $e['kinds'] = array_values(array_intersect(['viewer', 'member', 'speaker', 'expert'], array_filter($kinds, 'is_string')));
+        if (!$e['kinds'] && !$e['hours']) {
+            throw new DemoRefused('Отметьте, кого ждёте.');
+        }
+        $e['partners'] = is_string($get('partners')) && trim($in['partners']) !== '' ? self::line($in['partners'], 2, 'Укажите партнёров полностью.') : '';
+        $e['track'] = !empty($in['track']) || $e['dobro'] !== '';
+        $id = isset($in['id']) ? (int)$in['id'] : 0;
+        $me = $this->me();
+        $uvr = $this->role === 'uvr';
+        $now = $this->now;
+        $name = self::short(self::who($me));
+        $org = $uvr ? 'Управление воспитательной работы' : $name . ($this->role === 'student' ? ', ' . self::GROUP : '');
+        $r = $this->change(function (&$d) use ($e, $id, $me, $uvr, $now, $name, $org) {
+            if ($id) {
+                if (!isset($d['ev'][$id]) || (!$uvr && $d['ev'][$id]['author'] !== $me)) {
+                    throw new DemoRefused('Менять мероприятие может только его автор.');
+                }
+                $old = $d['ev'][$id];
+                if ($old['status'] === 'no' || self::ts($old['date'], $old['end']) <= $now) {
+                    throw new DemoRefused('Это мероприятие уже не изменить. Создайте новое.');
+                }
+                $e['base'] = $old['base'];
+                $e += $old;
+            } else {
+                $wait = array_filter($d['ev'], function ($x) use ($me) { return $x['author'] === $me && $x['status'] === 'new'; });
+                if (!$uvr && count($wait) >= 5) {
+                    throw new DemoRefused('Пять заявок уже ждут проверки. Дождитесь ответа по ним.');
+                }
+                if (count($d['ev']) >= 200) {
+                    throw new DemoRefused('На стенде слишком много мероприятий. Начните новый.');
+                }
+                $id = max(array_keys($d['ev'])) + 1;
+                $e += ['base' => 0, 'org' => $org, 'author' => $me, 'going' => [], 'att' => null];
+            }
+            $e['status'] = $uvr ? 'ok' : 'new';
+            $e['comment'] = '';
+            $e['at'] = $now;
+            $d['ev'][$id] = $e;
+            if (!$uvr) {
+                self::event($d, 'uvr', 'Мероприятие на проверку', $name . ', «' . $e['title'] . '».', 'moderation', $now);
+            }
+            return $id;
+        });
+        return ['id' => $r] + ($uvr ? [] : ['notify' => ['uvr', 'Новая заявка на мероприятие. Подробности в приложении.', 'moderation']]);
+    }
+
+    private function eventDecide(array $in)
+    {
+        $this->only('uvr');
+        $to = isset($in['to']) && is_string($in['to']) ? $in['to'] : '';
+        if (!in_array($to, ['ok', 'back', 'no'], true)) {
+            throw new DemoRefused('Нет такого решения.');
+        }
+        $comment = $to === 'ok' ? '' : self::text(isset($in['comment']) ? $in['comment'] : null, 5, 'Напишите автору, почему: без причины вернуть или отклонить нельзя.');
+        $id = isset($in['id']) ? (int)$in['id'] : 0;
+        $now = $this->now;
+        $author = $this->change(function (&$d) use ($id, $to, $comment, $now) {
+            if (!isset($d['ev'][$id])) {
+                throw new DemoRefused('Мероприятие не нашлось.');
+            }
+            $e = &$d['ev'][$id];
+            if ($e['status'] !== 'new') {
+                throw new DemoRefused('По этой заявке уже есть решение.');
+            }
+            if ($to === 'ok' && self::ts($e['date'], $e['start']) <= $now) {
+                throw new DemoRefused('Время начала уже прошло. Верните заявку автору.');
+            }
+            $e['status'] = $to;
+            $e['comment'] = $comment;
+            $title = ['ok' => 'Мероприятие опубликовано', 'back' => 'Мероприятие вернули', 'no' => 'Мероприятие отклонили'][$to];
+            self::event($d, $e['author'], $title, '«' . $e['title'] . '».' . ($comment !== '' ? ' ' . $comment : ''), 'events', $now);
+            if ($to === 'ok') {
+                foreach (array_slice(array_keys($e['going']), 0, 50) as $who) {
+                    if ($who !== $e['author']) {
+                        self::event($d, $who, 'Мероприятие изменилось', '«' . $e['title'] . '»: проверьте время и место.', 'events', $now);
+                    }
+                }
+            }
+            return $e['author'];
+        });
+        return ['notify' => [$author, $to === 'ok' ? 'Ваше мероприятие опубликовано в календаре.' : 'По вашему мероприятию есть ответ УВР.', 'events']];
+    }
+
+    private function eventGo(array $in)
+    {
+        $id = isset($in['id']) ? (int)$in['id'] : 0;
+        $on = !empty($in['on']);
+        $as = isset($in['as']) && is_string($in['as']) && isset(self::EV_ROLES[$in['as']]) ? $in['as'] : '';
+        $me = $this->me();
+        $now = $this->now;
+        $this->change(function (&$d) use ($id, $on, $as, $me, $now) {
+            if (!isset($d['ev'][$id]) || $d['ev'][$id]['status'] !== 'ok' || !$this->fits($d['ev'][$id]['aud'])) {
+                throw new DemoRefused('Записаться на это мероприятие нельзя.');
+            }
+            $e = &$d['ev'][$id];
+            if (self::ts($e['date'], $e['end']) <= $now) {
+                throw new DemoRefused('Мероприятие уже прошло.');
+            }
+            if (isset($e['sent'][$me])) {
+                throw new DemoRefused('Участие уже передано, изменить запись нельзя.');
+            }
+            $kinds = self::kinds($e);
+            $as = $as === '' ? $kinds[0] : $as;
+            if ($on && !in_array($as, $kinds, true)) {
+                throw new DemoRefused('В этой роли сюда не записывают.');
+            }
+            if (!$on) {
+                unset($e['going'][$me], $e['as'][$me], $e['share'][$me]);
+                return;
+            }
+            if (!isset($e['going'][$me])) {
+                if ($e['limit'] && $e['base'] + count($e['going']) >= $e['limit']) {
+                    throw new DemoRefused('Мест не осталось.');
+                }
+                $e['going'][$me] = $now;
+            }
+            $e['as'][$me] = $as;
+        });
     }
 
     private function change(callable $fn)
     {
-        $r = $this->store->update($this->ws, $fn);
+        $now = $this->now;
+        $r = $this->store->update($this->ws, function (&$d) use ($fn, $now) {
+            $d = self::upgrade($d, $now);
+            return $fn($d);
+        });
         $this->state = $this->store->read($this->ws);
         return $r;
     }
@@ -352,7 +782,7 @@ class Demo
                 if (!isset(self::APP_TYPES[$type])) {
                     throw new DemoRefused('Нет такого вида заявления.');
                 }
-                $text = self::text(isset($in['text']) ? $in['text'] : null, 5, 'Напишите чуть подробнее: деканату нужно понять, о чём вы просите.');
+                $text = self::text(isset($in['text']) ? $in['text'] : null, 5, 'Напишите чуть подробнее: сотруднику нужно понять, о чём вы просите.');
                 $title = self::APP_TYPES[$type][0];
                 $id = $this->change(function (&$d) use ($type, $text, $sid, $now, $name, $title) {
                     if (count($d['apps']) >= 100) {
@@ -383,12 +813,12 @@ class Demo
                         $a['comment'] = $comment;
                         $a['doneAt'] = $now;
                         $title = self::APP_TYPES[$a['type']][0];
-                        self::event($d, 's' . $a['sid'], $ok ? 'Заявление согласовано' : 'Заявление вернули', $title . '.' . ($comment !== '' ? ' Комментарий деканата: ' . $comment : ''), 'apps', $now);
+                        self::event($d, 's' . $a['sid'], $ok ? 'Заявление согласовано' : 'Заявление вернули', $title . '.' . ($comment !== '' ? ' Комментарий: ' . $comment : ''), 'apps', $now);
                         return 's' . $a['sid'];
                     }
                     throw new DemoRefused('Заявление не нашлось.');
                 });
-                return ['notify' => [$to, $ok ? 'Деканат согласовал ваше заявление.' : 'Деканат вернул заявление с комментарием.', 'apps']];
+                return ['notify' => [$to, $ok ? 'Ваше заявление согласовано.' : 'Заявление вернули с комментарием.', 'apps']];
 
             case 'submit':
                 $this->only('student');
@@ -442,12 +872,50 @@ class Demo
             case 'att_state':
             case 'att_close':
             case 'att_toggle':
-                $this->only('staff');
                 return ['att' => $this->attendance($do, $in)];
 
             case 'att_check':
                 $this->only('student');
                 return $this->checkIn(isset($in['code']) && is_string($in['code']) ? preg_replace('/\D/', '', $in['code']) : '');
+
+            case 'journal_add':
+                $this->only('staff');
+                $this->journalAdd($in);
+                return [];
+
+            case 'journal_del':
+                $this->only('staff');
+                $id = isset($in['id']) ? (int)$in['id'] : 0;
+                $this->change(function (&$d) use ($id) {
+                    foreach ($d['journal'] as $i => $e) {
+                        if ($e['id'] === $id) {
+                            if ($e['locked']) {
+                                throw new DemoRefused('Запись утверждена, изменить её может только кафедра.');
+                            }
+                            array_splice($d['journal'], $i, 1);
+                            return;
+                        }
+                    }
+                    throw new DemoRefused('Запись не нашлась.');
+                });
+                return [];
+
+            case 'ev_save':
+                return $this->eventSave($in);
+
+            case 'ev_decide':
+                return $this->eventDecide($in);
+
+            case 'ev_share':
+                $this->eventShare($in);
+                return [];
+
+            case 'ev_hours':
+                return ['count' => $this->eventHours($in)];
+
+            case 'ev_go':
+                $this->eventGo($in);
+                return [];
         }
         throw new DemoRefused('Неизвестное действие.');
     }
@@ -471,79 +939,110 @@ class Demo
     private function attendance($do, array $in)
     {
         $key = isset($in['key']) && is_string($in['key']) ? $in['key'] : '';
-        $pair = null;
-        foreach ($this->schedule() as $day) {
-            foreach ($day['items'] as $it) {
-                if ($day['date'] . '_' . $it['num'] === $key && $day['date'] === self::d($this->now)) {
-                    $pair = $it;
-                }
+        $ev = preg_match('/^ev(\d{1,6})$/', $key, $m) ? (int)$m[1] : 0;
+        if ($ev) {
+            $e = isset($this->state['ev'][$ev]) ? $this->state['ev'][$ev] : null;
+            if (!$e || $e['status'] !== 'ok' || !$this->mayManage($e)) {
+                throw new DemoRefused('Отмечать гостей может только организатор.');
             }
-        }
-        if (!$pair) {
-            throw new DemoRefused('Отметить можно только сегодняшнюю пару.');
+            if ($e['date'] !== self::d($this->now)) {
+                throw new DemoRefused('Отметить гостей можно только в день мероприятия.');
+            }
+            $subject = $e['title'];
+        } else {
+            $this->only('staff');
+            $pairs = $this->pairs();
+            if (!isset($pairs[$key]) || $pairs[$key]['date'] !== self::d($this->now)) {
+                throw new DemoRefused('Отметить можно только сегодняшнюю пару.');
+            }
+            $subject = $pairs[$key]['subject'];
         }
         $now = $this->now;
-        $this->change(function (&$d) use ($do, $key, $in, $pair, $now) {
-            if (!isset($d['att'][$key])) {
-                $d['att'][$key] = ['secret' => bin2hex(random_bytes(16)), 'open' => false, 'subject' => $pair['subject'], 'marks' => [], 'bad' => []];
+        $this->change(function (&$d) use ($do, $key, $ev, $in, $subject, $now) {
+            if ($ev) {
+                $a = &$d['ev'][$ev]['att'];
+            } else {
+                $a = &$d['att'][$key];
             }
-            $a = &$d['att'][$key];
+            if (!$a) {
+                $a = ['secret' => bin2hex(random_bytes(16)), 'open' => false, 'subject' => $subject, 'marks' => []];
+            }
             if ($do === 'att_open') {
-                foreach ($d['att'] as &$other) {
-                    $other['open'] = false;
+                if (!$ev) {
+                    foreach ($d['att'] as $k => $other) {
+                        $d['att'][$k]['open'] = false;
+                    }
                 }
-                unset($other);
                 $a['open'] = true;
             } elseif ($do === 'att_close') {
                 $a['open'] = false;
             } elseif ($do === 'att_toggle') {
-                $sid = isset($in['sid']) ? (int)$in['sid'] : -1;
+                $sid = isset($in['sid']) && is_scalar($in['sid']) ? (string)$in['sid'] : '';
                 if (isset($a['marks'][$sid])) {
                     unset($a['marks'][$sid]);
-                } elseif (isset(self::STUDENTS[$sid])) {
+                } elseif ($ev ? isset($d['ev'][$ev]['going'][$sid]) : isset(self::STUDENTS[$sid])) {
                     $a['marks'][$sid] = ['at' => $now, 'by' => 'hand'];
                 }
             }
         });
-        $a = $this->state['att'][$key];
+        $a = $ev ? $this->state['ev'][$ev]['att'] : $this->state['att'][$key];
         $list = [];
-        $ids = array_unique(array_merge(array_keys(self::STUDENTS), array_map('intval', array_keys($a['marks']))));
-        foreach ($ids as $sid) {
+        foreach (array_unique(array_merge(array_keys($ev ? $this->state['ev'][$ev]['going'] : self::STUDENTS), array_keys($a['marks']))) as $sid) {
             $m = isset($a['marks'][$sid]) ? $a['marks'][$sid] : null;
-            $list[] = ['sid' => $sid, 'fio' => self::studentName($sid), 'at' => $m ? self::d($m['at'], 'H:i') : null, 'by' => $m ? $m['by'] : null];
+            $list[] = ['sid' => $sid, 'fio' => $ev ? self::who($sid) . ', ' . mb_strtolower(self::EV_ROLES[self::roleAt($this->state['ev'][$ev], $sid)]) : self::studentName($sid), 'at' => $m ? self::d($m['at'], 'H:i') : null, 'by' => $m ? $m['by'] : null];
         }
-        return ['key' => $key, 'open' => $a['open'], 'subject' => $a['subject'], 'group' => self::GROUP, 'list' => $list, 'count' => count($a['marks']),
-            'ws' => $this->ws, 'code' => $a['open'] ? self::code($a['secret'], intdiv($now, self::QR_STEP)) : null, 'left' => self::QR_STEP - $now % self::QR_STEP];
+        return ['key' => $key, 'event' => (bool)$ev, 'open' => $a['open'], 'subject' => $a['subject'], 'group' => $ev ? $this->state['ev'][$ev]['place'] : self::GROUP,
+            'list' => $list, 'count' => count($a['marks']), 'ws' => $this->ws,
+            'code' => $a['open'] ? self::code($a['secret'], intdiv($now, self::QR_STEP)) : null, 'left' => self::QR_STEP - $now % self::QR_STEP];
     }
 
     private function checkIn($code)
     {
         $sid = $this->sid;
+        $me = $this->me();
         $now = $this->now;
-        $r = $this->change(function (&$d) use ($code, $sid, $now) {
-            foreach ($d['att'] as $key => &$a) {
-                if (!$a['open']) {
-                    continue;
-                }
-                if (isset($a['marks'][$sid])) {
-                    return ['subject' => $a['subject'], 'at' => self::d($a['marks'][$sid]['at'], 'H:i')];
-                }
-                $bad = array_values(array_filter(isset($a['bad'][$sid]) ? $a['bad'][$sid] : [], function ($t) use ($now) { return $t > $now - 60; }));
-                if (count($bad) >= 5) {
-                    return ['error' => 'Слишком много неверных кодов. Подождите минуту.'];
-                }
-                $step = intdiv($now, self::QR_STEP);
+        $today = self::d($now);
+        $r = $this->change(function (&$d) use ($code, $sid, $me, $now, $today) {
+            $bad = array_values(array_filter(isset($d['bad'][$me]) ? $d['bad'][$me] : [], function ($t) use ($now) { return $t > $now - 60; }));
+            if (count($bad) >= 5) {
+                return ['error' => 'Слишком много неверных кодов. Подождите минуту.'];
+            }
+            $step = intdiv($now, self::QR_STEP);
+            $fits = function ($a) use ($code, $step) {
                 for ($i = 0; $i <= self::QR_GRACE; $i++) {
                     if (hash_equals(self::code($a['secret'], $step - $i), $code)) {
-                        $a['marks'][$sid] = ['at' => $now, 'by' => 'qr'];
-                        return ['subject' => $a['subject'], 'at' => self::d($now, 'H:i')];
+                        return true;
                     }
                 }
-                $bad[] = $now;
-                $a['bad'][$sid] = $bad;
-                return ['error' => 'Код уже сменился. Отсканируйте тот, что на экране сейчас.'];
+                return false;
+            };
+            $any = false;
+            foreach ($d['att'] as $key => $a) {
+                if (!$a['open'] || substr($key, 0, 10) !== $today) {
+                    continue;
+                }
+                $any = true;
+                if ($fits($a)) {
+                    $d['att'][$key]['marks'] += [$sid => ['at' => $now, 'by' => 'qr']];
+                    return ['subject' => $a['subject'], 'at' => self::d($d['att'][$key]['marks'][$sid]['at'], 'H:i'), 'event' => false];
+                }
             }
-            return ['error' => 'Преподаватель сейчас не отмечает группу.'];
+            foreach ($d['ev'] as $id => $e) {
+                if (empty($e['att']['open']) || $e['status'] !== 'ok' || $e['date'] !== $today) {
+                    continue;
+                }
+                $any = true;
+                if ($fits($e['att'])) {
+                    $d['ev'][$id]['att']['marks'] += [$me => ['at' => $now, 'by' => 'qr']];
+                    return ['subject' => $e['title'], 'at' => self::d($d['ev'][$id]['att']['marks'][$me]['at'], 'H:i'), 'event' => true];
+                }
+            }
+            if (!$any) {
+                return ['error' => 'Сейчас никто не отмечает: ни на паре, ни на мероприятии.'];
+            }
+            $bad[] = $now;
+            $d['bad'][$me] = $bad;
+            return ['error' => 'Код уже сменился. Отсканируйте тот, что на экране сейчас.'];
         });
         if (isset($r['error'])) {
             throw new DemoRefused($r['error']);

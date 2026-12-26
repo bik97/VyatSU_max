@@ -50,7 +50,7 @@ is "$(post stranger demo_login "{\"role\":\"dean\",\"ws\":\"$WS\"}" | j "d['prof
 is "$(post phone3 demo_login '{"role":"staff"}' | j "d['profile']['demo'] == '$WS'")" False 'гость не станет преподавателем на чужом стенде'
 is "$(post teacher demo_login '{"role":"dean"}' | j 'd["profile"]["demo"]')" "$WS" 'деканат на том же стенде'
 post teacher act "{\"do\":\"decide\",\"id\":$ID,\"ok\":1}" >/dev/null
-is "$(grep -c 'user_id=77 tok .*согласовал.*"payload":"apps"' "$T/sent.txt")" 1 'бот написал студенту о решении'
+is "$(grep -c 'user_id=77 tok .*согласовано.*"payload":"apps"' "$T/sent.txt")" 1 'бот написал студенту о решении'
 hook() { curl -s -m 10 -o /dev/null -w '%{http_code}' -H "X-Max-Bot-Api-Secret: $1" -d "$2" "${URL}bot.php"; }
 MSG='{"update_type":"message_created","message":{"sender":{"user_id":77,"is_bot":false},"recipient":{"chat_type":"dialog"},"body":{"text":"/today"}}}'
 is "$(hook wrong "$MSG")" 403 'вебхук без секрета закрыт'

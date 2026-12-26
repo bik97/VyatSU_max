@@ -127,7 +127,7 @@ class Bot
         $cmd = mb_strtolower(trim((string)$text));
         $cmd = ltrim(explode(' ', $cmd)[0], '/');
         if ($cmd === 'start' || $cmd === 'help' || $cmd === 'помощь') {
-            return ['Напишу про пары на завтра, ответ деканата и проверенную работу. Команды: /today – пары сегодня, /tomorrow – пары завтра.', ''];
+            return ['Напишу про пары на завтра, ответ на заявление, проверенную работу и ваши мероприятия. Команды: /today – пары сегодня, /tomorrow – пары завтра.', ''];
         }
         if (in_array($cmd, ['today', 'сегодня', 'tomorrow', 'завтра'], true)) {
             if ($schedule === null) {

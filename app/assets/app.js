@@ -54,18 +54,24 @@
     schedule: [['M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5z', 1], ['M3.5 10h17M8 3.5v4M16 3.5v4M7.5 14h3M13.5 14h3M7.5 17h3']],
     study: [['M12 7C10 5.4 7 4.9 3.5 5.4v13c3.5-.5 6.5 0 8.5 1.6 2-1.6 5-2.1 8.5-1.6v-13C17 4.9 14 5.4 12 7z', 1], ['M12 7v13']],
     office: [['M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4z', 1], ['M8 9h8M8 13h8M8 17h4']],
+    events: [['M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5z', 1], ['M8 3.5v4M16 3.5v4M12 10.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z']],
+    moderation: [['M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4z', 1], ['M8 12.5l3 3 5-6']],
     notifications: [['M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z', 1], ['M10 20.5h4']],
     services: [['M12 3.5 3 8.3l9 4.8 9-4.8z', 1], ['M3 12.2l9 4.8 9-4.8M3 16.1l9 4.8 9-4.8']],
     profile: [['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', 1], ['M12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6.6 18.4c1.2-1.9 3.1-2.9 5.4-2.9s4.2 1 5.4 2.9']],
   };
   const TABS_STUDENT = [['today', 'Сегодня'], ['schedule', 'Расписание'], ['study', 'Учёба'], ['services', 'Сервисы'], ['profile', 'Профиль']];
   const TABS_STAFF = [['today', 'Сегодня'], ['schedule', 'Расписание'], ['services', 'Сервисы'], ['profile', 'Профиль']];
-  const TABS_DEAN = [['office', 'Деканат'], ['notifications', 'Уведомления'], ['profile', 'Профиль']];
+  const TABS_DEAN = [['office', 'Деканат / ОКР'], ['events', 'События'], ['notifications', 'Уведомления'], ['profile', 'Профиль']];
   const role = () => (S.profile && S.profile.role) || 'student';
   const isStaff = () => role() !== 'student';
+  const TABS_UVR = [['moderation', 'Проверка'], ['events', 'События'], ['notifications', 'Уведомления'], ['profile', 'Профиль']];
   const isDean = () => role() === 'dean';
+  const isUvr = () => role() === 'uvr';
+  const isOffice = () => isDean() || isUvr();
+  const home = () => isDean() ? 'office' : isUvr() ? 'moderation' : 'today';
   const isDemo = () => !!(S.profile && S.profile.demo);
-  const tabsFor = () => isDean() ? TABS_DEAN : isStaff() ? TABS_STAFF : TABS_STUDENT;
+  const tabsFor = () => isDean() ? TABS_DEAN : isUvr() ? TABS_UVR : isStaff() ? TABS_STAFF : TABS_STUDENT;
 
   const MON_G = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const WD = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -174,7 +180,7 @@
   let renderSeq = 0;
 
   function go(id, params = {}) { stack.push({ id, params }); history.pushState({ d: stack.length }, ''); show(); }
-  function tab(id) { if (id === 'today' && isDean()) id = 'office'; if (isDemo()) { S.campus = null; S.notifications = null; } stack = [{ id, params: {} }]; show(); }
+  function tab(id) { if (id === 'today') id = home(); if (isDemo()) { S.campus = null; S.notifications = null; } stack = [{ id, params: {} }]; show(); }
   function back() { if (stack.length > 1) { stack.pop(); show(); } }
   window.addEventListener('popstate', () => back());
 
@@ -286,9 +292,9 @@
       <h1 class="ttl">Личный кабинет ВятГУ</h1>
       <p class="lead">Пары, задания, заявления и оплата в одном окне рядом с чатом группы.</p>
       ${env.demo ? `<h2 class="h2" style="margin-top:0">Посмотреть без логина</h2>
-      <div class="group">${[['student', 'Студент', 'Отметиться на паре, сдать работу, подать заявление', I.cap], ['staff', 'Преподаватель', 'Показать QR группе, проверить работы', I.people], ['dean', 'Деканат', 'Ответить на заявления', I.doc]]
+      <div class="group">${[['student', 'Студент', 'Отметиться на паре, сдать работу, подать заявление', I.cap], ['staff', 'Преподаватель', 'Показать QR группе, проверить работы', I.people], ['dean', 'Деканат / ОКР', 'Ответить на заявления', I.doc], ['uvr', 'УВР', 'Проверить мероприятия перед публикацией', I.cal]]
         .map(([k, t, s, i]) => `<button class="cell" type="button" data-act="demo" data-role="${k}">${ico(i)}<span class="tx"><b>${t}</b><small>${s}</small></span>${chev}</button>`).join('')}</div>
-      <p class="note">Люди и данные вымышленные. Роли связаны: что отправил студент, увидит деканат.</p>` : ''}
+      <p class="note">Люди и данные вымышленные. Роли связаны: что отправил студент, увидят деканат / ОКР и УВР.</p>` : ''}
       ${env.lk ? `${env.demo ? `<button class="btn ghost" type="button" data-act="lk-form" style="margin-top:10px" ${p.msg && !p.demoMsg ? 'hidden' : ''}>Войти с логином ЛК</button>` : ''}
       <div id="lkForm" ${env.demo && (!p.msg || p.demoMsg) ? 'hidden' : ''}>
       <form id="loginForm" autocomplete="on" novalidate>
@@ -381,6 +387,8 @@
       h += att.length ? `<div class="group attn">${att.join('')}</div>`
         : `<div class="group attn"><div class="cell">${ico(I.smile).replace('class="ic"', 'class="ic green"')}<span class="tx"><b>${BOOT.some(isDown) ? 'Срочного не видно' : 'Всё в порядке'}</b><small>${BOOT.some(isDown) ? 'Но загрузились не все разделы' : isStaff() ? 'Нет новых опросов и уведомлений' : 'Нет неподтверждённых оценок и опросов'}</small></span></div></div>`;
 
+      h += window.LkFeatures.eventsSoon();
+
       const ns = (S.notifications || []).slice(0, 3);
       if (ns.length) {
         h += `<div class="row-between"><h2 class="h2">Уведомления</h2><button class="link" type="button" data-go="notifications">Все</button></div>
@@ -392,7 +400,7 @@
 
   let schedSel = null;
   SCREENS.schedule = {
-    tab: 'schedule', needs: ['schedule'],
+    tab: 'schedule', needs: () => isDemo() ? ['schedule', 'campus'] : ['schedule'],
     render: () => {
       const today = msk().date;
       if (!schedSel) schedSel = today;
@@ -429,6 +437,7 @@
         const nx = nextDayAfter(schedSel);
         h += `<div class="empty"><b>Пар нет</b>${nx ? `Ближайшие занятия: <button class="link" type="button" data-act="sched-date" data-date="${nx.date}">${esc(dayShort(nx.date))}</button>` : 'Дальше в расписании ЛК пока ничего нет'}</div>`;
       }
+      h += window.LkFeatures.eventsOn(schedSel);
       const lastDay = (S.schedule || []).slice(-1)[0];
       if (lastDay) h += `<p class="updated">В личном кабинете расписание есть до ${esc(dayShort(lastDay.date).toLowerCase())}</p>`;
       return h;
@@ -642,7 +651,7 @@
         return `<button class="grade" type="button" data-go="subject" data-id="${esc(r.subject)}"><span class="tx"><b>${esc(r.subject)}</b><small>${esc(r.teacher.split(',').map(s => shortName(s.trim())).join(', '))}</small></span><span class="pill ${c}">${esc(r.result || '–')}</span></button>`;
       }).join('')}</div>`;
     });
-    return h + '<p class="note">«Не посещал» выставляет преподаватель по журналу посещаемости. Вопросы – в деканат факультета.</p>';
+    return h + '<p class="note">«Не посещал» выставляет преподаватель по журналу посещаемости. Вопросы – в деканат / ОКР.</p>';
   }
 
   function planPane() {
@@ -669,9 +678,10 @@
           <button class="cell" type="button" data-go="docs">${ico(I.sign)}<span class="tx"><b>Договоры и согласия</b><small>Подписанные документы</small></span>${chev}</button>
           <button class="cell" type="button" data-go="polls">${ico(I.poll)}<span class="tx"><b>Опросы и анкеты</b></span>${op ? `<span class="end"><span class="badge">${op}</span></span>` : ''}${chev}</button>
           <button class="cell" type="button" data-go="notifications">${ico(I.bell)}<span class="tx"><b>Уведомления</b></span>${nn ? `<span class="end"><span class="badge">${nn}</span></span>` : ''}${chev}</button>
-          ${isDemo() ? `<button class="cell" type="button" data-go="apps">${ico(I.doc)}<span class="tx"><b>Заявления и справки</b><small>Подать и узнать решение деканата</small></span>${chev}</button>
+          ${isDemo() ? `<button class="cell" type="button" data-go="apps">${ico(I.doc)}<span class="tx"><b>Заявления и справки</b><small>Подать и узнать решение</small></span>${chev}</button>
           <button class="cell" type="button" data-go="tasks">${ico(I.book)}<span class="tx"><b>Задания</b><small>Сроки, ответы и оценки</small></span>${chev}</button>` : lkLink('/account/doc_creator/', 'Заявления и справки', 'Пока на сайте ЛК', I.doc)}
         </div>
+        ${eventsCell()}
         <h2 class="h2">Карьера</h2>
         <div class="group">
           <button class="cell" type="button" data-go="jobs">${ico(I.job)}<span class="tx"><b>Ярмарка вакансий</b><small>Работа, подработка и практика</small></span>${chev}</button>
@@ -689,16 +699,21 @@
     },
   };
 
+  const eventsCell = () => `<h2 class="h2">Жизнь вуза</h2><div class="group">${isDemo()
+    ? `<button class="cell" type="button" data-go="events">${ico(I.cal)}<span class="tx"><b>Календарь событий</b><small>Записаться или предложить своё</small></span>${chev}</button>`
+    : `<button class="cell" type="button" data-ext="https://new.vyatsu.ru/events_registration/new/">${ico(I.cal)}<span class="tx"><b>Мероприятия</b><small>Регистрация на сайте вуза</small></span>${ext}</button>`}</div>`;
   function staffServices(op, nn) {
     return `<div class="h1">Сервисы</div>
       <h2 class="h2">Преподавателю</h2>
       <div class="group">
         <button class="cell" type="button" data-go="subjects">${ico(I.book)}<span class="tx"><b>Мои предметы</b><small>Занятия и группы по каждому</small></span>${chev}</button>
-        ${isDemo() ? `<button class="cell" type="button" data-go="work">${ico(I.check)}<span class="tx"><b>Работы на проверку</b><small>Прочитать и поставить оценку</small></span>${chev}</button>` : lkLink('/account/obr/rasp/', 'Посещаемость', 'Отметка студентов на парах', I.people)}
+        ${isDemo() ? `<button class="cell" type="button" data-go="work">${ico(I.check)}<span class="tx"><b>Работы на проверку</b><small>Прочитать и поставить оценку</small></span>${chev}</button>
+        <button class="cell" type="button" data-go="journal">${ico(I.list)}<span class="tx"><b>Журнал нагрузки</b><small>Проведённые часы, кабинет кафедры</small></span>${chev}</button>` : lkLink('/account/obr/rasp/', 'Посещаемость', 'Отметка студентов на парах', I.people)}
         ${lkLink('/account/obr/rasp/index_copy.php', 'Виртуальные ведомости', 'Ведомости по парам', I.list)}
         ${lkLink('/account/documents/atn/', 'Аттестационная неделя', 'Аттестационные ведомости', I.check)}
         ${lkLink('/account/documents/spec_v/', 'Дисциплины по выбору', '', I.choose)}
       </div>
+      ${eventsCell()}
       <h2 class="h2">Документы</h2>
       <div class="group">
         <button class="cell" type="button" data-go="instructions">${ico(I.info)}<span class="tx"><b>Инструкции</b><small>Сервисы вуза, Moodle, Teams, почта</small></span>${chev}</button>
@@ -910,7 +925,7 @@
     return `<button class="cell" type="button" data-go="notif" data-id="${esc(n.id)}">${n.isNew ? '<span class="dot-new" aria-label="новое"></span>' : ''}<span class="tx"><b>${esc(cap(n.title))}</b>${n.preview ? `<small>${esc(n.preview)}</small>` : ''}</span>${n.date ? `<span class="end">${esc(n.date)}</span>` : ''}</button>`;
   }
   SCREENS.notifications = {
-    tab: () => isDean() ? 'notifications' : 'today', needs: ['notifications'],
+    tab: () => isOffice() ? 'notifications' : 'today', needs: ['notifications'],
     render: () => {
       const ns = S.notifications || [];
       return '<div class="h1">Уведомления</div>' + (ns.length
@@ -919,7 +934,7 @@
     },
   };
   SCREENS.notif = {
-    tab: () => isDean() ? 'notifications' : 'today',
+    tab: () => isOffice() ? 'notifications' : 'today',
     load: async p => {
       if (notifCache[p.id]) return notifCache[p.id];
       const j = await api('notification', { id: p.id });
@@ -932,7 +947,7 @@
       let h = `<div class="h1" style="font-size:22px">${esc(cap(d.title))}</div><div class="article" style="margin-top:14px">${d.paragraphs.map(t => `<p>${esc(t)}</p>`).join('') || '<p class="sub">Текста нет, только вложения.</p>'}</div>`;
       if (d.files.length) h += `<h2 class="h2">Файлы</h2><div class="group">${d.files.map(f =>
         `<button class="cell" type="button" data-file="${esc(f.file)}">${ico(I.doc)}<span class="tx"><b>${esc(f.name)}</b></span><span class="end link">Открыть</span></button>`).join('')}</div>`;
-      if (d.go) h += `<button class="btn sec" type="button" style="margin-top:14px" data-${d.go === 'office' ? 'tab' : 'go'}="${esc(d.go)}">Открыть</button>`;
+      if (d.go) h += `<button class="btn sec" type="button" style="margin-top:14px" data-${d.go === 'office' || d.go === 'moderation' ? 'tab' : 'go'}="${esc(d.go)}">Открыть</button>`;
       if (d.needsAck) h += `<p class="note">Отметить «Ознакомлен» пока можно на сайте ЛК.</p><button class="btn sec" type="button" style="margin-top:10px" data-ext="${LK}/account/notifications/?ELEMENT_ID=${esc(p.id)}">Открыть на сайте</button>`;
       return h;
     },
@@ -1089,9 +1104,9 @@
     study: () => tab('study'), grades: () => { studyState.seg = 'grades'; tab('study'); }, current: () => { studyState.seg = 'current'; tab('study'); },
     pay: () => deep('pay'), docs: () => deep('docs'), polls: () => deep('polls'), notifications: () => deep('notifications'),
     subjects: () => deep('subjects'), instructions: () => deep('instructions'), jobs: () => deep('jobs'),
-    apps: () => deep('apps'), tasks: () => deep('tasks'), work: () => deep('work'), office: () => tab('office'),
+    apps: () => deep('apps'), tasks: () => deep('tasks'), work: () => deep('work'), office: () => tab('office'), events: () => deep('events'), moderation: () => tab('moderation'), journal: () => deep('journal'),
   };
-  function deep(id, params) { stack = [{ id: isDean() ? 'office' : 'today', params: {} }]; go(id, params); }
+  function deep(id, params) { stack = [{ id: home(), params: {} }]; go(id, params); }
   let startParam = String((WA && WA.initDataUnsafe && WA.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('startapp') || '');
   function openStart() {
     const p = startParam; startParam = '';
@@ -1116,7 +1131,7 @@
   };
   ACTS['lk-form'] = el => { el.hidden = true; $('#lkForm').hidden = false; $('#loginForm').login.focus(); };
 
-  window.Lk = { $, esc, ico, I, chev, api, SCREENS, ACTS, WA, S: () => S, env: () => env, setEnv: e => { env = e; }, role, isStaff, isDean, isDemo, go, tab, deep, show, rerender, top,
+  window.Lk = { $, esc, ico, I, chev, api, SCREENS, ACTS, WA, S: () => S, env: () => env, setEnv: e => { env = e; }, role, isStaff, isDean, isUvr, isDemo, addDays, mondayOf, go, tab, deep, show, rerender, top,
     toast, openSheet, closeSheet, plural, msk, D, dayShort, shortName, initials, scheduleDay, toMin, notifCache, enterDemo, resetTo: (id, params) => { stack = [{ id, params: params || {} }]; show(); } };
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -1125,7 +1140,7 @@
       const j = await api('session');
       env = j.env || env;
       const q = new URLSearchParams(location.search).get('demo');
-      if (env.demo && ['student', 'staff', 'dean'].includes(q) && !(j.authed && j.profile && j.profile.role === q)) { await enterDemo({ role: q }); return; }
+      if (env.demo && ['student', 'staff', 'dean', 'uvr'].includes(q) && !(j.authed && j.profile && j.profile.role === q)) { await enterDemo({ role: q }); return; }
       if (j.authed) { S.profile = j.profile; openStart(); }
       else if (/^att_/.test(startParam)) openStart();
       else { stack = [{ id: 'login', params: {} }]; show(); }
